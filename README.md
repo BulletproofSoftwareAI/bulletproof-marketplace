@@ -17,14 +17,14 @@ each pinned to a release tag, so you install compatible versions together and re
 In a Claude Code session:
 
 ```text
-/plugin marketplace add bulletproofsoftware-ai/bulletproof-marketplace
+/plugin marketplace add BulletproofSoftwareAI/bulletproof-marketplace
 /plugin install context-guard@bulletproof
 ```
 
 or from a shell:
 
 ```bash
-claude plugin marketplace add bulletproofsoftware-ai/bulletproof-marketplace
+claude plugin marketplace add BulletproofSoftwareAI/bulletproof-marketplace
 claude plugin install conductor-dev@bulletproof
 ```
 

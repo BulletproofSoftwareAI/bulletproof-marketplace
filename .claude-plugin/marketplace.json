@@ -1,0 +1,64 @@
+{
+  "name": "bulletproof",
+  "description": "Bulletproof Software plugins for Claude Code: governance guards, a two-tier delivery conductor, an adversarial completion gate, a context-window monitor and an orchestrator posture.",
+  "owner": {
+    "name": "bulletproofsoftware-ai",
+    "url": "https://github.com/bulletproofsoftware-ai"
+  },
+  "plugins": [
+    {
+      "name": "conductor-kernel",
+      "description": "Phase-gated delivery workflow kernel: risk tiers, gate contract, audit trail.",
+      "source": {
+        "source": "github",
+        "repo": "bulletproofsoftware-ai/bulletproof-conductor-kernel",
+        "ref": "conductor-kernel--v0.2.8"
+      }
+    },
+    {
+      "name": "conductor-dev",
+      "description": "Software-delivery conductor built on conductor-kernel: /conductor-dev:conduct runs intent to verified release.",
+      "source": {
+        "source": "github",
+        "repo": "bulletproofsoftware-ai/bulletproof-conductor-dev",
+        "ref": "conductor-dev--v1.2.8"
+      }
+    },
+    {
+      "name": "context-guard",
+      "description": "Context-window monitor: tiered warnings, state-save verification and compaction recovery.",
+      "source": {
+        "source": "github",
+        "repo": "bulletproofsoftware-ai/bulletproof-context-guard",
+        "ref": "context-guard--v3.8.2"
+      }
+    },
+    {
+      "name": "governance",
+      "description": "Governance framework: approval gates, audit trail and opt-in guard hooks (destructive actions, credentials, change impact).",
+      "source": {
+        "source": "github",
+        "repo": "bulletproofsoftware-ai/bulletproof-governance-plugin",
+        "ref": "governance--v0.3.4"
+      }
+    },
+    {
+      "name": "bulletproof-orchestrator",
+      "description": "Orchestrator posture: scout, verifier and worker subagents with an enforced citation contract.",
+      "source": {
+        "source": "github",
+        "repo": "bulletproofsoftware-ai/bulletproof-orchestrator",
+        "ref": "bulletproof-orchestrator--v0.2.11"
+      }
+    },
+    {
+      "name": "validation-gate",
+      "description": "Completion gate: a judge model (local Ollama, your Claude subscription via the claude CLI, or an opt-in API) tries to disprove each done-claim; the turn is blocked until evidence is shown.",
+      "source": {
+        "source": "github",
+        "repo": "bulletproofsoftware-ai/bulletproof-validation-gate",
+        "ref": "validation-gate--v0.3.10"
+      }
+    }
+  ]
+}

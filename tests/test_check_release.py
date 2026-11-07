@@ -1,0 +1,286 @@
+"""Tests for scripts/check-release.py, run with `python3 -m unittest discover -s tests`.
+
+Each test builds throwaway git repos in a temp dir: one repo per plugin with a `main`
+branch and a `<plugin>--v<version>` tag, plus a catalog that pins those tags. The positive
+control must pass; each negative case changes one thing and must fail with the right message,
+without stopping the check of the other entries.
+"""
+import importlib.util
+import io
+import json
+import subprocess
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("check_release", HERE.parent / "scripts" / "check-release.py")
+cr = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cr)
+
+GIT_ID = ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com", "-c", "commit.gpgsign=false",
+          "-c", "tag.gpgsign=false", "-c", "init.defaultBranch=main"]
+
+PLUGINS = {
+    "kernel": {"repo": "bp-kernel", "version": "0.2.1"},
+    "dev": {"repo": "bp-dev", "version": "1.2.1", "dependencies": [{"name": "kernel", "version": "^0.2.0"}]},
+    "guard": {"repo": "bp-guard", "version": "3.8.0"},
+}
+
+
+def git(repo, *args):
+    r = subprocess.run(["git", *GIT_ID, "-C", str(repo), *args], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"git {args}: {r.stderr}")
+    return r.stdout
+
+
+def write_manifest(repo, manifest):
+    (repo / ".claude-plugin").mkdir(parents=True, exist_ok=True)
+    (repo / ".claude-plugin" / "plugin.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+
+class Fixture:
+    def __init__(self, tmp: Path):
+        self.root = tmp / "repos"
+        self.catalog_path = tmp / "marketplace.json"
+        self.catalog = {"name": "bp", "owner": {"name": "fixture"}, "plugins": []}
+        for name, spec_ in PLUGINS.items():
+            repo = self.root / spec_["repo"]
+            repo.mkdir(parents=True)
+            git(repo, "init", "-q")
+            manifest = {"name": name, "version": spec_["version"]}
+            if "dependencies" in spec_:
+                manifest["dependencies"] = spec_["dependencies"]
+            write_manifest(repo, manifest)
+            git(repo, "add", ".claude-plugin/plugin.json")
+            git(repo, "commit", "-qm", "release")
+            git(repo, "tag", f"{name}--v{spec_['version']}")
+            self.catalog["plugins"].append({"name": name, "source": {
+                "source": "github", "repo": f"example/{spec_['repo']}", "ref": f"{name}--v{spec_['version']}"}})
+        self.save()
+
+    def repo(self, name):
+        return self.root / PLUGINS[name]["repo"]
+
+    def retag(self, name, manifest_edit=None, raw=None):
+        """Commit a change on main and move the plugin's release tag onto it."""
+        repo = self.repo(name)
+        pj = repo / ".claude-plugin" / "plugin.json"
+        if raw is not None:
+            pj.write_text(raw)
+        else:
+            d = json.loads(pj.read_text())
+            manifest_edit(d)
+            pj.write_text(json.dumps(d, indent=2) + "\n")
+        git(repo, "commit", "-qam", "change")
+        git(repo, "tag", "-f", f"{name}--v{PLUGINS[name]['version']}")
+
+    def entry(self, name):
+        return next(e for e in self.catalog["plugins"] if e["name"] == name)
+
+    def save(self):
+        self.catalog_path.write_text(json.dumps(self.catalog, indent=2) + "\n")
+
+    def run(self, *extra):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = cr.main(["--repos-root", str(self.root), "--catalog", str(self.catalog_path), *extra])
+        return rc, buf.getvalue()
+
+
+class CheckReleaseTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.f = Fixture(Path(self._tmp.name))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def assertFails(self, needle, entry=None):
+        rc, out = self.f.run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn(needle, out)
+        # Every entry is still reported: one bad entry never stops the run.
+        for name in PLUGINS:
+            self.assertRegex(out, rf"(?m)^(ok  |FAIL) {name}$")
+        if entry:
+            self.assertRegex(out, rf"(?m)^FAIL {entry}$")
+        return out
+
+    def test_positive_control(self):
+        rc, out = self.f.run()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(out.count("ok   "), 3, out)
+
+    # --- the verifier's N8-N11 --------------------------------------------
+    def test_n8_dependency_range_not_satisfied(self):
+        self.f.retag("dev", lambda d: d["dependencies"][0].update(version="^0.3.0"))
+        out = self.assertFails("dependency kernel '^0.3.0' is not satisfied by the catalog's kernel 0.2.1", "dev")
+        self.assertRegex(out, r"(?m)^ok   kernel$")
+
+    def test_n9_dependency_not_in_catalog(self):
+        self.f.retag("dev", lambda d: d["dependencies"].append({"name": "no-such-plugin", "version": "^1.0.0"}))
+        self.assertFails("dependency 'no-such-plugin' is not in this catalog", "dev")
+
+    def test_n9b_bare_string_dependency_not_in_catalog(self):
+        self.f.retag("dev", lambda d: d.update(dependencies=["ghost"]))
+        self.assertFails("dependency 'ghost' is not in this catalog", "dev")
+
+    def test_n10_invalid_plugin_json_does_not_stop_the_run(self):
+        self.f.retag("kernel", raw="{bad\n")
+        out = self.assertFails("plugin.json at kernel--v0.2.1 is not valid JSON", "kernel")
+        # guard comes after kernel in the catalog and is still checked; dev's dependency on the
+        # unreadable kernel is reported rather than crashing.
+        self.assertRegex(out, r"(?m)^ok   guard$")
+        self.assertIn("dependency 'kernel': its catalog entry has no readable version", out)
+
+    def test_n11_tag_not_reachable_from_main(self):
+        repo = self.f.repo("guard")
+        git(repo, "checkout", "-qb", "side")
+        (repo / "README.md").write_text("side\n")
+        git(repo, "add", "README.md")
+        git(repo, "commit", "-qm", "side")
+        git(repo, "tag", "-f", "guard--v3.8.0")
+        git(repo, "checkout", "-q", "main")
+        self.assertFails("tag guard--v3.8.0 is not reachable from refs/heads/main", "guard")
+
+    def test_n11_main_branch_override(self):
+        repo = self.f.repo("guard")
+        git(repo, "branch", "-m", "main", "release")
+        rc, out = self.f.run()
+        self.assertEqual(rc, 1)
+        self.assertIn("no 'main' branch", out)
+        rc, out = self.f.run("--main-branch", "release")
+        self.assertIn("ok   guard", out)
+
+    def test_origin_main_counts(self):
+        repo = self.f.repo("guard")
+        git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+        git(repo, "branch", "-m", "main", "work")
+        rc, out = self.f.run()
+        self.assertEqual(rc, 0, out)
+
+    # --- malformed entries ---------------------------------------------------
+    def test_malformed_repo_no_slash(self):
+        self.f.entry("guard")["source"]["repo"] = "not a repo"
+        self.f.save()
+        self.assertFails("repo 'not a repo' is not owner/name", "guard")
+
+    def test_malformed_repo_not_a_string(self):
+        self.f.entry("guard")["source"]["repo"] = 42
+        self.f.save()
+        self.assertFails("repo 42 is not owner/name", "guard")
+
+    def test_missing_checkout(self):
+        self.f.entry("guard")["source"]["repo"] = "example/bp-nowhere"
+        self.f.save()
+        self.assertFails("no local checkout at", "guard")
+
+    def test_plugin_json_not_an_object(self):
+        self.f.retag("guard", raw="[1, 2]\n")
+        self.assertFails("plugin.json at guard--v3.8.0 is not valid JSON: top level is not an object", "guard")
+
+    def test_dependencies_not_a_list(self):
+        self.f.retag("dev", lambda d: d.update(dependencies={"kernel": "^0.2.0"}))
+        self.assertFails("dependencies is not a list", "dev")
+
+    def test_unreadable_range(self):
+        self.f.retag("dev", lambda d: d["dependencies"][0].update(version="^abc"))
+        self.assertFails("dependency kernel range '^abc' cannot be read", "dev")
+
+    def test_other_marketplace_dependency_is_noted_not_failed(self):
+        self.f.retag("dev", lambda d: d["dependencies"].append("helper@elsewhere"))
+        rc, out = self.f.run()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("dependency helper@elsewhere is in another marketplace; not checked here", out)
+
+    def test_own_marketplace_qualified_dependency_is_checked(self):
+        self.f.retag("dev", lambda d: d.update(dependencies=[{"name": "kernel", "marketplace": "bp",
+                                                                "version": "^0.3.0"}]))
+        self.assertFails("is not satisfied by the catalog's kernel 0.2.1", "dev")
+
+    def test_duplicate_plugin_name_fails(self):
+        dup = json.loads(json.dumps(self.f.entry("guard")))
+        self.f.catalog["plugins"].append(dup)
+        self.f.save()
+        out = self.assertFails("duplicate plugin name 'guard': 2 entries in the catalog; keep exactly one", "guard")
+        self.assertEqual(len([l for l in out.splitlines() if l == "FAIL guard"]), 2, out)
+        self.assertRegex(out, r"(?m)^ok   kernel$")
+        self.assertRegex(out, r"(?m)^ok   dev$")
+
+    def test_catalog_unreadable(self):
+        self.f.catalog_path.write_text("{nope")
+        rc, out = self.f.run()
+        self.assertEqual(rc, 1)
+        self.assertIn("FAIL catalog", out)
+
+    # --- the checks that already existed (N1-N7, N12) ------------------------
+    def test_version_mismatch_at_tag(self):
+        self.f.retag("guard", lambda d: d.update(version="3.8.1"))
+        self.assertFails("plugin.json version '3.8.1' != tag '3.8.0'", "guard")
+
+    def test_nonexistent_tag(self):
+        self.f.entry("kernel")["source"]["ref"] = "kernel--v9.9.9"
+        self.f.save()
+        self.assertFails("tag kernel--v9.9.9 not found", "kernel")
+
+    def test_branch_as_ref(self):
+        self.f.entry("kernel")["source"]["ref"] = "main"
+        self.f.save()
+        self.assertFails("ref 'main' is not <plugin>--v<semver>", "kernel")
+
+    def test_tag_names_other_plugin(self):
+        git(self.f.repo("guard"), "tag", "other--v3.8.0")
+        self.f.entry("guard")["source"]["ref"] = "other--v3.8.0"
+        self.f.save()
+        self.assertFails("tag names plugin 'other', entry is 'guard'", "guard")
+
+    def test_entry_declares_version(self):
+        self.f.entry("guard")["version"] = "3.8.0"
+        self.f.save()
+        self.assertFails("entry declares version", "guard")
+
+    def test_name_differs(self):
+        self.f.retag("guard", lambda d: d.update(name="guardian"))
+        self.assertFails("plugin.json name 'guardian' != entry 'guard'", "guard")
+
+    def test_wrong_repo(self):
+        self.f.entry("dev")["source"]["repo"] = "example/bp-kernel"
+        self.f.save()
+        self.assertFails("tag dev--v1.2.1 not found", "dev")
+
+    def test_missing_ref(self):
+        del self.f.entry("guard")["source"]["ref"]
+        self.f.save()
+        self.assertFails("ref None is not <plugin>--v<semver>", "guard")
+
+
+class SemverTest(unittest.TestCase):
+    CASES = [
+        ("0.2.1", "^0.2.0", True), ("0.3.0", "^0.2.0", False), ("0.2.1", "^0.3.0", False),
+        ("1.4.0", "^1.2.0", True), ("2.0.0", "^1.2.0", False), ("0.0.3", "^0.0.3", True),
+        ("0.0.4", "^0.0.3", False), ("1.2.9", "~1.2.0", True), ("1.3.0", "~1.2.0", False),
+        ("0.2.1", ">=0.2.0 <0.3.0", True), ("0.3.0", ">=0.2.0 <0.3.0", False),
+        ("1.0.0", "1.0.0", True), ("1.0.1", "=1.0.0", False), ("1.5.0", "1.x", True),
+        ("2.0.0", "1.x", False), ("3.0.0", "^1.0.0 || ^3.0.0", True), ("1.0.0-rc.1", "^1.0.0", False),
+        ("1.0.0-rc.2", ">=1.0.0-rc.1", True), ("5.0.0", "*", True), ("1.2.0", "1.0.0 - 1.2.0", True),
+        ("1.2.1", "1.0.0 - 1.2.0", False), ("1.2.5", "<=1.2", True), ("1.3.0", "<=1.2", False),
+        ("1.3.0", ">1.2", True), ("1.2.5", ">1.2", False), ("0.2.1", ">= 0.2.0", True),
+    ]
+
+    def test_ranges(self):
+        for version, rng, want in self.CASES:
+            with self.subTest(version=version, range=rng):
+                self.assertIs(cr.satisfies(version, rng), want)
+
+    def test_unreadable(self):
+        for rng in ("^abc", ">>1", "1.2.3.4"):
+            with self.subTest(range=rng):
+                with self.assertRaises(ValueError):
+                    cr.satisfies("1.0.0", rng)
+
+
+if __name__ == "__main__":
+    unittest.main()

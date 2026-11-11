@@ -3,7 +3,7 @@
   "description": "Bulletproof Software plugins for Claude Code: governance guards, a two-tier delivery conductor, an adversarial completion gate, a context-window monitor and an orchestrator posture.",
   "owner": {
     "name": "bulletproofsoftware-ai",
-    "url": "https://github.com/bulletproofsoftware-ai"
+    "url": "https://github.com/BulletproofSoftwareAI"
   },
   "plugins": [
     {
@@ -12,7 +12,7 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-conductor-kernel",
-        "ref": "conductor-kernel--v0.2.8"
+        "ref": "conductor-kernel--v0.2.9"
       }
     },
     {
@@ -21,7 +21,7 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-conductor-dev",
-        "ref": "conductor-dev--v1.2.8"
+        "ref": "conductor-dev--v1.2.9"
       }
     },
     {
@@ -39,7 +39,7 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-governance-plugin",
-        "ref": "governance--v0.3.4"
+        "ref": "governance--v0.3.5"
       }
     },
     {
@@ -48,7 +48,7 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-orchestrator",
-        "ref": "bulletproof-orchestrator--v0.2.11"
+        "ref": "bulletproof-orchestrator--v0.2.12"
       }
     },
     {
@@ -57,7 +57,7 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-validation-gate",
-        "ref": "validation-gate--v0.3.10"
+        "ref": "validation-gate--v0.3.11"
       }
     }
   ]

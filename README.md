@@ -31,6 +31,23 @@ claude plugin install conductor-dev@bulletproof
 If your machine has no GitHub SSH key, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` first so installs and
 updates clone over HTTPS.
 
+### Access
+
+This catalog and every plugin repository it lists are private. Before the commands above work you need:
+
+1. An invitation to the `BulletproofSoftwareAI` organisation on GitHub, accepted.
+2. A git credential for github.com on the machine that runs Claude Code. With the GitHub CLI:
+
+   ```bash
+   gh auth login
+   gh auth setup-git
+   ```
+
+   An SSH key registered with your GitHub account works as well.
+
+Without both, `marketplace add` and `plugin install` fail with a "repository not found" or
+authentication error from git, because GitHub does not reveal that a private repository exists.
+
 ## Updates
 
 Each plugin's version lives in its own `.claude-plugin/plugin.json`, and each catalog entry points at a

@@ -73,7 +73,10 @@ CHANGELOG).
 
 1. In the plugin repo: bump `version` in `.claude-plugin/plugin.json`, add the CHANGELOG entry, merge to
    `main`, and tag `<plugin>--v<version>` on that commit.
-2. Here: move the entry's `ref` to the new tag, then run
+2. Here: move the entry's `ref` to the new tag and its `sha` to the commit that tag points at
+   (`git rev-parse '<tag>^{commit}'` in the plugin repo: the full 40-character SHA). Claude Code
+   installs the `sha`, so a tag that is moved later does not change what users get, and an entry
+   whose `sha` was not moved with its `ref` still installs the previous release. Then run
 
    ```bash
    claude plugin validate .

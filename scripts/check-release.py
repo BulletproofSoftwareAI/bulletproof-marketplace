@@ -13,7 +13,10 @@ For every `github` entry it checks, against a local checkout of that repo:
      is listed here, and the version this catalog pins satisfies the declared range
      (`^`, `~`, `>=`/`>`/`<=`/`<`/`=`, `x` wildcards, space-separated AND, `||`). A dependency
      on another marketplace (`name@other` or `"marketplace": "other"`) is reported, not checked,
-  7. no plugin name appears in more than one entry (every entry with a repeated name fails).
+  7. no plugin name appears in more than one entry (every entry with a repeated name fails),
+  8. the entry's `sha` is the full commit SHA its `ref` tag points at. Claude Code checks out
+     `sha` when an entry has both, so a tag that is moved later cannot change what users install;
+     an entry without `sha` (tag only) fails.
 
 One broken entry never stops the run: every entry is checked and reported.
 
@@ -32,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TAG_RE = re.compile(r"^(?P<name>[a-z0-9][a-z0-9-]*)--v(?P<version>\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$")
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$")
 
 
@@ -217,9 +221,16 @@ def check_entry(entry, repos_root: Path, main_branch: str):
         problems.append(f"tag names plugin {m['name']!r}, entry is {name!r}")
     if not isinstance(ref, str) or not ref:
         return problems, None
-    if git(repo, "rev-parse", "-q", "--verify", f"refs/tags/{ref}^{{commit}}").returncode != 0:
+    tag = git(repo, "rev-parse", "-q", "--verify", f"refs/tags/{ref}^{{commit}}")
+    if tag.returncode != 0:
         problems.append(f"tag {ref} not found in {repo}")
         return problems, None
+    tag_commit, sha = tag.stdout.strip(), s.get("sha")
+    if not isinstance(sha, str) or not SHA_RE.match(sha):
+        problems.append(f"sha {sha!r} is not a full 40-character lowercase commit SHA "
+                        f"(tag {ref} is commit {tag_commit})")
+    elif sha != tag_commit:
+        problems.append(f"sha {sha} is not the commit of tag {ref} ({tag_commit})")
     raw = git_show(repo, ref, ".claude-plugin/plugin.json")
     pj = None
     if raw is None:

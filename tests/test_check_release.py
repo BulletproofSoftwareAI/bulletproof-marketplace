@@ -58,14 +58,21 @@ class Fixture:
             git(repo, "commit", "-qm", "release")
             git(repo, "tag", f"{name}--v{spec_['version']}")
             self.catalog["plugins"].append({"name": name, "source": {
-                "source": "github", "repo": f"example/{spec_['repo']}", "ref": f"{name}--v{spec_['version']}"}})
+                "source": "github", "repo": f"example/{spec_['repo']}", "ref": f"{name}--v{spec_['version']}",
+                "sha": self.tag_commit(name)}})
         self.save()
+
+    def tag_commit(self, name):
+        """The commit the plugin's release tag points at now."""
+        return git(self.root / PLUGINS[name]["repo"], "rev-parse",
+                   f"refs/tags/{name}--v{PLUGINS[name]['version']}^{{commit}}").strip()
 
     def repo(self, name):
         return self.root / PLUGINS[name]["repo"]
 
-    def retag(self, name, manifest_edit=None, raw=None):
-        """Commit a change on main and move the plugin's release tag onto it."""
+    def retag(self, name, manifest_edit=None, raw=None, move_sha=True):
+        """Commit a change on main and move the plugin's release tag onto it. The catalog
+        entry's sha follows the tag unless move_sha is False."""
         repo = self.repo(name)
         pj = repo / ".claude-plugin" / "plugin.json"
         if raw is not None:
@@ -76,6 +83,9 @@ class Fixture:
             pj.write_text(json.dumps(d, indent=2) + "\n")
         git(repo, "commit", "-qam", "change")
         git(repo, "tag", "-f", f"{name}--v{PLUGINS[name]['version']}")
+        if move_sha:
+            self.entry(name)["source"]["sha"] = self.tag_commit(name)
+            self.save()
 
     def entry(self, name):
         return next(e for e in self.catalog["plugins"] if e["name"] == name)
@@ -255,6 +265,60 @@ class CheckReleaseTest(unittest.TestCase):
         del self.f.entry("guard")["source"]["ref"]
         self.f.save()
         self.assertFails("ref None is not <plugin>--v<semver>", "guard")
+
+    # --- the commit pin: Claude Code installs `sha` when an entry has both ref and sha ----
+    def test_sha_missing(self):
+        del self.f.entry("guard")["source"]["sha"]
+        self.f.save()
+        out = self.assertFails("sha None is not a full 40-character lowercase commit SHA", "guard")
+        self.assertIn(self.f.tag_commit("guard"), out)  # the message names the commit to pin
+        self.assertRegex(out, r"(?m)^ok   kernel$")
+
+    def test_sha_malformed(self):
+        good = self.f.tag_commit("guard")
+        for bad in (good[:12], good.upper(), good + "0", "g" * 40, 42, ""):
+            with self.subTest(sha=bad):
+                self.f.entry("guard")["source"]["sha"] = bad
+                self.f.save()
+                self.assertFails(f"sha {bad!r} is not a full 40-character lowercase commit SHA", "guard")
+
+    def test_sha_is_not_the_tag_commit_after_the_tag_moved(self):
+        old = self.f.tag_commit("guard")
+        self.f.retag("guard", lambda d: d.update(description="moved"), move_sha=False)
+        new = self.f.tag_commit("guard")
+        self.assertNotEqual(old, new)
+        out = self.assertFails(f"sha {old} is not the commit of tag guard--v3.8.0 ({new})", "guard")
+        self.assertRegex(out, r"(?m)^ok   kernel$")
+
+    def test_sha_of_another_commit(self):
+        self.f.entry("guard")["source"]["sha"] = self.f.tag_commit("kernel")
+        self.f.save()
+        self.assertFails("is not the commit of tag guard--v3.8.0", "guard")
+
+    def test_sha_of_an_annotated_tag_is_the_commit_not_the_tag_object(self):
+        repo = self.f.repo("guard")
+        git(repo, "tag", "-f", "-a", "-m", "release", "guard--v3.8.0")
+        tag_object = git(repo, "rev-parse", "refs/tags/guard--v3.8.0").strip()
+        commit = self.f.tag_commit("guard")
+        self.assertNotEqual(tag_object, commit)
+        rc, out = self.f.run()
+        self.assertEqual(rc, 0, out)  # the entry already pins the commit
+        self.f.entry("guard")["source"]["sha"] = tag_object
+        self.f.save()
+        self.assertFails(f"sha {tag_object} is not the commit of tag guard--v3.8.0 ({commit})", "guard")
+
+
+class ShippedCatalogTest(unittest.TestCase):
+    """What can be checked from this repository's catalog alone (no plugin checkouts)."""
+
+    def test_every_entry_pins_a_commit_beside_its_tag(self):
+        catalog = json.loads((HERE.parent / ".claude-plugin" / "marketplace.json").read_text())
+        self.assertTrue(catalog["plugins"])
+        for entry in catalog["plugins"]:
+            with self.subTest(plugin=entry["name"]):
+                source = entry["source"]
+                self.assertRegex(source.get("ref", ""), cr.TAG_RE)
+                self.assertRegex(source.get("sha", ""), cr.SHA_RE)
 
 
 class SemverTest(unittest.TestCase):

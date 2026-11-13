@@ -12,7 +12,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-conductor-kernel",
-        "ref": "conductor-kernel--v0.2.9"
+        "ref": "conductor-kernel--v0.2.9",
+        "sha": "fdd569fdcb4c8eb7ee180b602e17dde3d2932137"
       }
     },
     {
@@ -21,7 +22,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-conductor-dev",
-        "ref": "conductor-dev--v1.2.9"
+        "ref": "conductor-dev--v1.2.9",
+        "sha": "132f7321d5d3e4e5044358dd26531f2df40202ef"
       }
     },
     {
@@ -30,7 +32,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-context-guard",
-        "ref": "context-guard--v3.8.2"
+        "ref": "context-guard--v3.8.2",
+        "sha": "dfb9d381dc9e9bbb04220edc31c8db7451f0bf36"
       }
     },
     {
@@ -39,7 +42,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-governance-plugin",
-        "ref": "governance--v0.3.5"
+        "ref": "governance--v0.3.5",
+        "sha": "b726afe58a160d13123a9e26f504193ab2fde2fd"
       }
     },
     {
@@ -48,7 +52,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-orchestrator",
-        "ref": "bulletproof-orchestrator--v0.2.12"
+        "ref": "bulletproof-orchestrator--v0.2.12",
+        "sha": "d712c97f58e293193d527bca464794654290f75f"
       }
     },
     {
@@ -57,7 +62,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-validation-gate",
-        "ref": "validation-gate--v0.3.11"
+        "ref": "validation-gate--v0.3.11",
+        "sha": "5a68cbf04ab6954b368ad735f45c49f9bee26e39"
       }
     }
   ]

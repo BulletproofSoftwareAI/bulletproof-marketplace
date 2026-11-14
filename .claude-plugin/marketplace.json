@@ -12,8 +12,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-conductor-kernel",
-        "ref": "conductor-kernel--v0.2.9",
-        "sha": "fdd569fdcb4c8eb7ee180b602e17dde3d2932137"
+        "ref": "conductor-kernel--v0.2.10",
+        "sha": "17dcc0bf16285188593f3335bdeb4ec9091073e0"
       }
     },
     {
@@ -22,8 +22,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-conductor-dev",
-        "ref": "conductor-dev--v1.2.9",
-        "sha": "132f7321d5d3e4e5044358dd26531f2df40202ef"
+        "ref": "conductor-dev--v1.2.10",
+        "sha": "df1b2fa157129a0c7db7f86ace20acf3d949289e"
       }
     },
     {
@@ -32,8 +32,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-context-guard",
-        "ref": "context-guard--v3.8.2",
-        "sha": "dfb9d381dc9e9bbb04220edc31c8db7451f0bf36"
+        "ref": "context-guard--v3.8.3",
+        "sha": "fa35b396431844e7c664478f5ed9632f93fb36d5"
       }
     },
     {
@@ -42,8 +42,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-governance-plugin",
-        "ref": "governance--v0.3.5",
-        "sha": "b726afe58a160d13123a9e26f504193ab2fde2fd"
+        "ref": "governance--v0.3.6",
+        "sha": "bb6a65dc16bdf7c68a5fcd04c00baf9570989287"
       }
     },
     {
@@ -52,8 +52,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-orchestrator",
-        "ref": "bulletproof-orchestrator--v0.2.12",
-        "sha": "d712c97f58e293193d527bca464794654290f75f"
+        "ref": "bulletproof-orchestrator--v0.2.13",
+        "sha": "f78d64e33841a6ced7803d39d30ea42073c9e98e"
       }
     },
     {
@@ -62,8 +62,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-validation-gate",
-        "ref": "validation-gate--v0.3.11",
-        "sha": "5a68cbf04ab6954b368ad735f45c49f9bee26e39"
+        "ref": "validation-gate--v0.3.12",
+        "sha": "b2a0d3902461c820dc8ab0605061b89bb29f61a2"
       }
     }
   ]

@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-14: Low-findings triage releases
+
+- conductor-kernel pinned to 0.2.10 and conductor-dev to 1.2.10 (ship as a pair): fixes for rows 34,
+  35, 36, 39, 40 and 42 of the 2026-11-13 Low-findings triage, and the opt-in Gemini review leg
+  starts `agy` in an empty read-only directory. Read both changelogs before updating: the kernel
+  takes the n8n URL only from `N8N_URL`, refuses a stream-state mutation when `jsonschema` is not
+  installed and applies a skill patch only to an installed skill; in conductor-dev
+  `workflows/hardening-loop.js` requires a nonce and the Live Notes lock moves from
+  `/tmp/memory-note.lock.d` to `<MEMORY_FILE>.lock.d`.
+- governance pinned to 0.3.6 (rows 29 and 31): `scripts/build-governance-venv.sh` installs fixed,
+  hashed versions, and `teams_create_chat` is recorded as outbound in the observe tier (not
+  blocked).
+- bulletproof-orchestrator pinned to 0.2.13 (row 20: the installer keeps the mode of
+  `settings.json`) and validation-gate to 0.3.12 (rows 17, 18 and 19: the confirmer reply goes
+  through the primary judge's parser, the agent type is reduced to `[A-Za-z0-9:_.-]`, and a
+  switched-off gate writes a `pass-through` log line).
+- context-guard pinned to 3.8.3 (CI and docs only; no change to the hooks, the MCP server or the
+  audit script).
+- Every entry's `sha` moves with its `ref` to the commit of the new tag.
+
 ## 2026-11-10: security review releases
 
 - conductor-kernel pinned to 0.2.9 and conductor-dev to 1.2.9 (ship as a pair): the audit sink comes

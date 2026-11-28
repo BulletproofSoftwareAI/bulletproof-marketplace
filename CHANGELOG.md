@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-28 (2): governance 0.3.15, compliance 0.1.0.dev15
+
+- governance pinned to 0.3.15: one install name, `governance@bulletproof`, in its README and
+  `docs/INSTALL.md`, and the disable-all-hooks tripwire also treats `governance@bulletproof` and
+  `context-guard@bulletproof` as enforcing plugins (the hardened-mode installer pins are recomputed).
+- bulletproof-compliance pinned to its v0.1.0.dev15 release (plugin 0.1.0-dev.15): a one-machine
+  compose file and the setup instructions pinned to dev14; no change to the plugin's hooks or bpcd.
+- Both entries' `sha` move with their `ref` to the commit of the new tag.
+
 ## 2026-11-28: compliance plugin, one install name, shared port table
 
 - bulletproof-compliance added, pinned to its v0.1.0.dev14 release (plugin 0.1.0-dev.14). It lives in

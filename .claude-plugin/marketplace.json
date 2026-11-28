@@ -42,8 +42,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-governance-plugin",
-        "ref": "governance--v0.3.14",
-        "sha": "4b54cf8b484bcbf911e60fdb87daa699e611ad0e"
+        "ref": "governance--v0.3.15",
+        "sha": "1660f92bfaeea6b6ffed0f0176e675297b445797"
       }
     },
     {
@@ -73,8 +73,8 @@
         "source": "git-subdir",
         "url": "https://github.com/BulletproofSoftwareAI/bulletproof-compliance.git",
         "path": "plugin",
-        "ref": "v0.1.0.dev14",
-        "sha": "74d6417de2d900cbad55edcc4acf11c4d0b127ae"
+        "ref": "v0.1.0.dev15",
+        "sha": "3f0af924345a06d4e4b67f2c8dd2485c41af6969"
       }
     }
   ]

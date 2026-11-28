@@ -317,8 +317,86 @@ class ShippedCatalogTest(unittest.TestCase):
         for entry in catalog["plugins"]:
             with self.subTest(plugin=entry["name"]):
                 source = entry["source"]
-                self.assertRegex(source.get("ref", ""), cr.TAG_RE)
+                if source.get("source") == "git-subdir":
+                    # A plugin inside a product repo may pin that repo's own v<version> tag.
+                    self.assertTrue(cr.TAG_RE.match(source.get("ref", ""))
+                                    or cr.REPO_TAG_RE.match(source.get("ref", "")), source)
+                    cr.source_repo(source)  # raises on a bad url or path
+                else:
+                    self.assertRegex(source.get("ref", ""), cr.TAG_RE)
                 self.assertRegex(source.get("sha", ""), cr.SHA_RE)
+
+
+class GitSubdirTest(unittest.TestCase):
+    """A plugin that lives in a sub-directory of a product repo, pinned to the product's v<version> tag."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        tmp = Path(self._tmp.name)
+        self.root = tmp / "repos"
+        self.catalog_path = tmp / "marketplace.json"
+        self.repo = self.root / "bp-product"
+        self.repo.mkdir(parents=True)
+        git(self.repo, "init", "-q")
+        write_manifest(self.repo / "plugin", {"name": "product", "version": "0.1.0-dev.2"})
+        git(self.repo, "add", "plugin/.claude-plugin/plugin.json")
+        git(self.repo, "commit", "-qm", "release")
+        git(self.repo, "tag", "v0.1.0.dev2")
+        self.source = {"source": "git-subdir", "url": "https://github.com/example/bp-product.git",
+                       "path": "plugin", "ref": "v0.1.0.dev2",
+                       "sha": git(self.repo, "rev-parse", "HEAD").strip()}
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def run_with(self, **changes):
+        source = dict(self.source, **changes)
+        self.catalog_path.write_text(json.dumps({"name": "bp", "owner": {"name": "fixture"}, "plugins": [
+            {"name": "product", "source": source}]}))
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = cr.main(["--repos-root", str(self.root), "--catalog", str(self.catalog_path)])
+        return rc, buf.getvalue()
+
+    def test_positive_control_with_note(self):
+        rc, out = self.run_with()
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"(?m)^ok   product$")
+        self.assertIn("other plugins cannot declare a dependency on this one", out)
+
+    def test_plugin_tag_convention_also_accepted(self):
+        git(self.repo, "tag", "product--v0.1.0-dev.2")
+        rc, out = self.run_with(ref="product--v0.1.0-dev.2")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("note:", out)
+
+    def test_version_of_repo_tag_differs(self):
+        git(self.repo, "tag", "v0.1.0.dev3")
+        rc, out = self.run_with(ref="v0.1.0.dev3")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("plugin.json version '0.1.0-dev.2' is not the version of tag v0.1.0.dev3", out)
+
+    def test_manifest_not_under_path(self):
+        rc, out = self.run_with(path="elsewhere")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("no elsewhere/.claude-plugin/plugin.json at tag v0.1.0.dev2", out)
+
+    def test_bad_url_and_path(self):
+        for change, needle in (({"url": "https://example.com/x.git"}, "is not https://github.com/"),
+                               ({"path": "../escape"}, "is not a relative directory inside the repo"),
+                               ({"path": "/abs"}, "is not a relative directory inside the repo"),
+                               ({"path": ""}, "is not a relative directory inside the repo"),
+                               ({"ref": "main"}, "ref 'main' is not <plugin>--v<semver>")):
+            with self.subTest(change=change):
+                rc, out = self.run_with(**change)
+                self.assertEqual(rc, 1, out)
+                self.assertIn(needle, out)
+
+    def test_same_version(self):
+        self.assertTrue(cr.same_version("0.1.0-dev.14", "0.1.0.dev14"))
+        self.assertTrue(cr.same_version("1.2.3", "1.2.3"))
+        self.assertFalse(cr.same_version("1.10.0", "11.0.0"))
+        self.assertFalse(cr.same_version("0.1.0-dev.14", "0.1.0.dev13"))
 
 
 class SemverTest(unittest.TestCase):

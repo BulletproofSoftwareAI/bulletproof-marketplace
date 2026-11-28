@@ -7,7 +7,9 @@ checkout at a given branch, the same way users install from GitHub (git clone at
     claude plugin install context-guard@bulletproof-dev
 
 Each `github` source in .claude-plugin/marketplace.json becomes a `url` source pointing at
-file://<repos-root>/<repo-name>, pinned to --ref. Nothing is fetched from the network.
+file://<repos-root>/<repo-name>, pinned to --ref; each `git-subdir` source (a plugin in a
+sub-directory of a product repo) keeps its `path` and points its `url` there the same way.
+Nothing is fetched from the network.
 The one --ref is used for every entry, so it must exist in every repo (a branch they all
 have); a repo that lacks it is named and the script exits 1 without writing a catalog.
 A `<plugin>--v<version>` release tag exists in one repo only, so it is not a valid --ref
@@ -24,11 +26,26 @@ those. Never tag the real repos for a test. The script prints a note when this a
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+GITHUB_URL_RE = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/(?P<name>[A-Za-z0-9_.-]+?)(?:\.git)?$")
+
+
+def local_source(s):
+    """(repo directory name, sub-directory or "") of a github / git-subdir source, else None."""
+    if not isinstance(s, dict):
+        return None
+    if s.get("source") == "github":
+        return s["repo"].split("/", 1)[1], ""
+    if s.get("source") == "git-subdir":
+        m = GITHUB_URL_RE.match(s.get("url", ""))
+        if m and isinstance(s.get("path"), str):
+            return m["name"], s["path"].strip("/")
+    return None
 
 
 def main() -> int:
@@ -47,16 +64,20 @@ def main() -> int:
     untagged = []
     for entry in src["plugins"]:
         s = entry["source"]
-        if not isinstance(s, dict) or s.get("source") != "github":
+        local = local_source(s)
+        if local is None:
             continue
-        repo_dir = repos_root / s["repo"].split("/", 1)[1]
+        repo_dir, subdir = repos_root / local[0], local[1]
         if not (repo_dir / ".git").exists():
             missing.append(str(repo_dir))
         elif not _ref_exists(repo_dir, args.ref):
             no_ref.append(str(repo_dir))
-        elif _dependencies_need_tags(repo_dir, args.ref):
+        elif _dependencies_need_tags(repo_dir, args.ref, subdir):
             untagged.append(entry["name"])
-        entry["source"] = {"source": "url", "url": repo_dir.as_uri(), "ref": args.ref}
+        if subdir:
+            entry["source"] = {"source": "git-subdir", "url": repo_dir.as_uri(), "path": subdir, "ref": args.ref}
+        else:
+            entry["source"] = {"source": "url", "url": repo_dir.as_uri(), "ref": args.ref}
     if missing:
         print("missing local checkouts:\n  " + "\n  ".join(missing), file=sys.stderr)
     if no_ref:
@@ -87,9 +108,10 @@ def _ref_exists(repo_dir: Path, ref: str) -> bool:
                           capture_output=True, text=True).returncode == 0
 
 
-def _dependencies_need_tags(repo_dir: Path, ref: str) -> bool:
+def _dependencies_need_tags(repo_dir: Path, ref: str, subdir: str = "") -> bool:
     """True when the plugin at ref declares dependencies and ref is not a tag."""
-    show = subprocess.run(["git", "-C", str(repo_dir), "show", f"{ref}:.claude-plugin/plugin.json"],
+    manifest = f"{subdir}/.claude-plugin/plugin.json" if subdir else ".claude-plugin/plugin.json"
+    show = subprocess.run(["git", "-C", str(repo_dir), "show", f"{ref}:{manifest}"],
                           capture_output=True, text=True)
     if show.returncode != 0:
         return False

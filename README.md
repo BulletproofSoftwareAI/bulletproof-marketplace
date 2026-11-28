@@ -47,7 +47,10 @@ anonymously.
 ## Updates
 
 Each plugin's version lives in its own `.claude-plugin/plugin.json`, and each catalog entry points at a
-`<plugin>--v<version>` tag. A new release is a new tag plus a catalog commit that moves the entry to it.
+`<plugin>--v<version>` tag. The one exception is bulletproof-compliance, a plugin in the `plugin/`
+directory of a product repo: its entry pins that repo's own release tag (`v0.1.0.dev14`), so no other
+plugin can declare a dependency on it. A new release is a new tag plus a catalog commit that moves the
+entry to it.
 
 - **Automatic:** `/plugin` → **Marketplaces** → `bulletproof` → **Enable auto-update**.
 - **Manual:** `/plugin marketplace update bulletproof`, or `claude plugin update <plugin>@bulletproof`.
@@ -68,7 +71,9 @@ CHANGELOG).
 ## Releasing (maintainers)
 
 1. In the plugin repo: bump `version` in `.claude-plugin/plugin.json`, add the CHANGELOG entry, merge to
-   `main`, and tag `<plugin>--v<version>` on that commit.
+   `main`, and tag `<plugin>--v<version>` on that commit (bulletproof-compliance: the product
+   release tag `v<version>`, whose version `plugin/.claude-plugin/plugin.json` spells the semver way,
+   `0.1.0-dev.14` for `v0.1.0.dev14`).
 2. Here: move the entry's `ref` to the new tag and its `sha` to the commit that tag points at
    (`git rev-parse '<tag>^{commit}'` in the plugin repo: the full 40-character SHA). Claude Code
    installs the `sha`, so a tag that is moved later does not change what users get, and an entry

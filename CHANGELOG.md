@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-28: compliance plugin, one install name, shared port table
+
+- bulletproof-compliance added, pinned to its v0.1.0.dev14 release (plugin 0.1.0-dev.14). It lives in
+  the `plugin/` directory of the product repo, so the entry is a `git-subdir` source; install it with
+  `/plugin install bulletproof-compliance@bulletproof` (it needs the `bpc` client on `PATH`).
+- `scripts/check-release.py` checks `git-subdir` entries too: the plugin.json under `path`, and a
+  product release tag `v<version>` (PEP 440 spelling allowed) reported as a note, since no other
+  plugin can depend on it. `scripts/dev-marketplace.py` keeps the `path` of such entries. CI's
+  catalog check accepts them.
+- PORTS.md: every product's default port and its override variable, the cross-product URLs, and the
+  one install name of each plugin (`<plugin>@bulletproof`).
+
 ## 2026-11-14: Low-findings triage releases
 
 - conductor-kernel pinned to 0.2.10 and conductor-dev to 1.2.10 (ship as a pair): fixes for rows 34,

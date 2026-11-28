@@ -27,11 +27,16 @@ jobs:
           import json, re, sys
           cat = json.load(open(".claude-plugin/marketplace.json"))
           tag = re.compile(r"^(?P<name>[a-z0-9][a-z0-9-]*)--v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
+          # A git-subdir entry (a plugin inside a product repo) may pin the product's own v<version> tag.
+          repo_tag = re.compile(r"^v\d+\.\d+\.\d+[0-9A-Za-z.+-]*$")
           bad, seen = [], set()
           for e in cat["plugins"]:
               name, src = e.get("name"), e.get("source", {})
               m = tag.match(src.get("ref", ""))
-              if src.get("source") != "github" or not m or m["name"] != name:
+              kind = src.get("source")
+              ok = kind in ("github", "git-subdir") and m and m["name"] == name
+              ok = ok or (kind == "git-subdir" and repo_tag.match(src.get("ref", "")) and src.get("path"))
+              if not ok:
                   bad.append(f"{name}: ref {src.get('ref')!r} is not <plugin>--v<semver> for this plugin")
               if "version" in e:
                   bad.append(f"{name}: entry declares version; keep it only in plugin.json")

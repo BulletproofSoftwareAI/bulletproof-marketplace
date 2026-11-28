@@ -16,6 +16,14 @@ HERE = Path(__file__).resolve().parent
 SCRIPT = HERE.parent / "scripts" / "dev-marketplace.py"
 CATALOG = json.loads((HERE.parent / ".claude-plugin" / "marketplace.json").read_text())
 
+
+def repo_and_subdir(entry):
+    """Local repo name and plugin sub-directory of a github or git-subdir catalog entry."""
+    s = entry["source"]
+    if s["source"] == "git-subdir":
+        return s["url"].rsplit("/", 1)[1].removesuffix(".git"), s["path"].strip("/")
+    return s["repo"].split("/", 1)[1], ""
+
 GIT_ID = ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com", "-c", "commit.gpgsign=false",
           "-c", "tag.gpgsign=false", "-c", "init.defaultBranch=main"]
 
@@ -35,13 +43,15 @@ class DevMarketplaceTest(unittest.TestCase):
         self.out = tmp / "out"
         self.repos = {}
         for entry in CATALOG["plugins"]:
-            repo = self.root / entry["source"]["repo"].split("/", 1)[1]
+            name, subdir = repo_and_subdir(entry)
+            repo = self.root / name
             repo.mkdir(parents=True)
             git(repo, "init", "-q")
-            (repo / ".claude-plugin").mkdir()
-            (repo / ".claude-plugin" / "plugin.json").write_text(
+            manifest_dir = repo / subdir / ".claude-plugin" if subdir else repo / ".claude-plugin"
+            manifest_dir.mkdir(parents=True)
+            (manifest_dir / "plugin.json").write_text(
                 json.dumps({"name": entry["name"], "version": "0.0.1"}) + "\n")
-            git(repo, "add", ".claude-plugin/plugin.json")
+            git(repo, "add", str(manifest_dir.relative_to(repo) / "plugin.json"))
             git(repo, "commit", "-qm", "init")
             self.repos[entry["name"]] = repo
 
@@ -61,6 +71,16 @@ class DevMarketplaceTest(unittest.TestCase):
         data = json.loads(self.written().read_text())
         self.assertEqual(data["name"], "bulletproof-dev")
         self.assertEqual({e["source"]["ref"] for e in data["plugins"]}, {"main"})
+        for entry, src in zip(data["plugins"], CATALOG["plugins"]):
+            name, subdir = repo_and_subdir(src)
+            with self.subTest(plugin=entry["name"]):
+                self.assertEqual(entry["source"]["url"], (self.root / name).resolve().as_uri())
+                if subdir:
+                    # A plugin in a sub-directory keeps its path, so the dev install finds plugin.json.
+                    self.assertEqual(entry["source"]["source"], "git-subdir")
+                    self.assertEqual(entry["source"]["path"], subdir)
+                else:
+                    self.assertEqual(entry["source"]["source"], "url")
 
     def test_ref_missing_in_some_repos_fails_and_names_them(self):
         # A per-plugin release tag exists in exactly one repo: every other entry would point at nothing.
@@ -70,8 +90,8 @@ class DevMarketplaceTest(unittest.TestCase):
         self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
         self.assertIn("does not exist", p.stderr)
         for entry in CATALOG["plugins"][1:]:
-            self.assertIn(entry["source"]["repo"].split("/", 1)[1], p.stderr)
-        self.assertNotIn(CATALOG["plugins"][0]["source"]["repo"].split("/", 1)[1] + "\n", p.stderr)
+            self.assertIn(repo_and_subdir(entry)[0], p.stderr)
+        self.assertNotIn(repo_and_subdir(CATALOG["plugins"][0])[0] + "\n", p.stderr)
         self.assertFalse(self.written().exists(), "a catalog was written for a ref that is missing")
 
     def test_ref_missing_everywhere_fails(self):

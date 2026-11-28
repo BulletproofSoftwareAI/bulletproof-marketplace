@@ -11,6 +11,7 @@ each pinned to a release tag, so you install compatible versions together and re
 | `governance` | Approval gates, audit trail and opt-in guard hooks |
 | `bulletproof-orchestrator` | Scout / verifier / worker subagents with a citation contract |
 | `validation-gate` | Completion gate: a judge model (local Ollama, your Claude subscription via the `claude` CLI, or an opt-in API) must fail to disprove a done-claim before the turn ends |
+| `bulletproof-compliance` | Records sessions and tool use as evidence in a bulletproof-compliance (`bpcd`) server, plus its MCP tools; needs the `bpc` client on `PATH` (see that repo) |
 
 ## Install
 
@@ -30,6 +31,11 @@ claude plugin install conductor-dev@bulletproof
 
 If your machine has no GitHub SSH key, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` first so installs and
 updates clone over HTTPS.
+
+Every plugin installs on its own: `/plugin install <plugin>@bulletproof` pulls that plugin only (and,
+for conductor-dev, the conductor-kernel it depends on). `<plugin>@bulletproof` is each plugin's one
+install name, the same whether you install one plugin or all of them. [PORTS.md](PORTS.md) lists the
+install names and the default ports of every Bulletproof service, so the products can run side by side.
 
 ### Access
 

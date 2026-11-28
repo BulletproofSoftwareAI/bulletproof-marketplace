@@ -33,20 +33,10 @@ updates clone over HTTPS.
 
 ### Access
 
-This catalog and every plugin repository it lists are private. Before the commands above work you need:
-
-1. An invitation to the `BulletproofSoftwareAI` organisation on GitHub, accepted.
-2. A git credential for github.com on the machine that runs Claude Code. With the GitHub CLI:
-
-   ```bash
-   gh auth login
-   gh auth setup-git
-   ```
-
-   An SSH key registered with your GitHub account works as well.
-
-Without both, `marketplace add` and `plugin install` fail with a "repository not found" or
-authentication error from git, because GitHub does not reveal that a private repository exists.
+This catalog and every plugin repository it lists are public on GitHub (since 2026-11-28). The
+commands above need no invitation, no GitHub account and no git credential: over HTTPS
+(`CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`), `marketplace add` and `plugin install` clone them
+anonymously.
 
 ## Updates
 

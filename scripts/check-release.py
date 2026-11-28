@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Pre-publish check for the marketplace catalog.
 
-For every `github` entry it checks, against a local checkout of that repo:
-  1. the entry's `repo` is `owner/name` and a local checkout exists,
+For every `github` entry, and every `git-subdir` entry whose `url` is a github.com repo (a plugin
+that lives in a sub-directory, `path`, of a product repo), it checks, against a local checkout:
+  1. the entry's `repo` is `owner/name` (for `git-subdir`: the url's) and a local checkout exists,
   2. the entry's `ref` tag exists and follows the `<plugin-name>--v<version>` convention
-     (Claude Code resolves plugin dependencies through these tags),
-  3. `.claude-plugin/plugin.json` at that tag is valid JSON with the same `name` and `version`,
+     (Claude Code resolves plugin dependencies through these tags). A `git-subdir` entry may
+     instead pin the product repo's own release tag `v<version>`; that is reported as a note,
+     because no other plugin can then declare a dependency on it,
+  3. `.claude-plugin/plugin.json` at that tag (under `path` for `git-subdir`) is valid JSON with
+     the same `name` and `version` (a `v<version>` tag may spell the version the PEP 440 way:
+     tag v0.1.0.dev14 matches plugin.json 0.1.0-dev.14),
   4. the tag is reachable from the main branch (`--main-branch`, default `main`; a local
      branch or `origin/<branch>`), because releases are tagged on the merged main commit,
   5. the marketplace entry itself does not also declare `version` (plugin.json wins silently),
@@ -36,6 +41,13 @@ ROOT = Path(__file__).resolve().parent.parent
 TAG_RE = re.compile(r"^(?P<name>[a-z0-9][a-z0-9-]*)--v(?P<version>\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$")
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+REPO_TAG_RE = re.compile(r"^v(?P<version>\d+\.\d+\.\d+[0-9A-Za-z.+-]*)$")
+GITHUB_URL_RE = re.compile(r"^https://github\.com/(?P<repo>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?$")
+
+
+def same_version(a: str, b: str) -> bool:
+    """True when two spellings name one version: '0.1.0-dev.14' (semver) == '0.1.0.dev14' (PEP 440)."""
+    return re.findall(r"\d+|[a-z]+", a.lower()) == re.findall(r"\d+|[a-z]+", b.lower())
 VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$")
 
 
@@ -194,47 +206,70 @@ def dep_spec(dep, own_marketplace: str):
     return name, (mkt or None) if mkt != own_marketplace else None, rng
 
 
+def source_repo(s):
+    """(owner/name, sub-directory prefix) of a github or git-subdir source; raises ValueError."""
+    kind = s.get("source") if isinstance(s, dict) else None
+    if kind == "github":
+        repo_name = s.get("repo")
+        if not isinstance(repo_name, str) or not REPO_RE.match(repo_name):
+            raise ValueError(f"repo {repo_name!r} is not owner/name")
+        return repo_name, ""
+    if kind == "git-subdir":
+        url = s.get("url")
+        m = GITHUB_URL_RE.match(url) if isinstance(url, str) else None
+        if not m:
+            raise ValueError(f"url {url!r} is not https://github.com/<owner>/<name>[.git]")
+        sub = s.get("path")
+        if (not isinstance(sub, str) or not sub.strip("/") or sub.startswith("/")
+                or ".." in Path(sub).parts):
+            raise ValueError(f"path {sub!r} is not a relative directory inside the repo")
+        return m["repo"], sub.strip("/") + "/"
+    raise ValueError("not a github or git-subdir source")
+
+
 def check_entry(entry, repos_root: Path, main_branch: str):
-    """Returns (problems, manifest-or-None)."""
-    problems = []
+    """Returns (problems, manifest-or-None, notes)."""
+    problems, notes = [], []
     if not isinstance(entry, dict) or not isinstance(entry.get("name"), str):
-        return [f"entry {entry!r} has no name"], None
+        return [f"entry {entry!r} has no name"], None, notes
     name, s = entry["name"], entry.get("source")
     if "version" in entry:
         problems.append("entry declares version; keep it only in plugin.json")
-    if not isinstance(s, dict) or s.get("source") != "github":
-        problems.append("not a github source")
-        return problems, None
-    repo_name = s.get("repo")
-    if not isinstance(repo_name, str) or not REPO_RE.match(repo_name):
-        problems.append(f"repo {repo_name!r} is not owner/name")
-        return problems, None
+    try:
+        repo_name, subdir = source_repo(s)
+    except ValueError as e:
+        problems.append(str(e))
+        return problems, None, notes
     repo = repos_root / repo_name.split("/", 1)[1]
     if not (repo / ".git").exists():
         problems.append(f"no local checkout at {repo}")
-        return problems, None
+        return problems, None, notes
     ref = s.get("ref")
     m = TAG_RE.match(ref) if isinstance(ref, str) else None
-    if not m:
+    repo_tag = REPO_TAG_RE.match(ref) if isinstance(ref, str) and subdir and not m else None
+    if repo_tag:
+        notes.append(f"ref {ref} is the repo's own release tag, not <plugin>--v<version>: "
+                     "other plugins cannot declare a dependency on this one")
+    elif not m:
         problems.append(f"ref {ref!r} is not <plugin>--v<semver>")
     elif m["name"] != name:
         problems.append(f"tag names plugin {m['name']!r}, entry is {name!r}")
     if not isinstance(ref, str) or not ref:
-        return problems, None
+        return problems, None, notes
     tag = git(repo, "rev-parse", "-q", "--verify", f"refs/tags/{ref}^{{commit}}")
     if tag.returncode != 0:
         problems.append(f"tag {ref} not found in {repo}")
-        return problems, None
+        return problems, None, notes
     tag_commit, sha = tag.stdout.strip(), s.get("sha")
     if not isinstance(sha, str) or not SHA_RE.match(sha):
         problems.append(f"sha {sha!r} is not a full 40-character lowercase commit SHA "
                         f"(tag {ref} is commit {tag_commit})")
     elif sha != tag_commit:
         problems.append(f"sha {sha} is not the commit of tag {ref} ({tag_commit})")
-    raw = git_show(repo, ref, ".claude-plugin/plugin.json")
+    raw = git_show(repo, ref, f"{subdir}.claude-plugin/plugin.json")
     pj = None
     if raw is None:
-        problems.append(f"no .claude-plugin/plugin.json at tag {ref}")
+        problems.append(f"no {subdir}.claude-plugin/plugin.json at tag {ref}")
     else:
         try:
             pj = json.loads(raw)
@@ -248,6 +283,9 @@ def check_entry(entry, repos_root: Path, main_branch: str):
             problems.append(f"plugin.json name {pj.get('name')!r} != entry {name!r}")
         if m and pj.get("version") != m["version"]:
             problems.append(f"plugin.json version {pj.get('version')!r} != tag {m['version']!r}")
+        if repo_tag and not (isinstance(pj.get("version"), str)
+                             and same_version(pj["version"], repo_tag["version"])):
+            problems.append(f"plugin.json version {pj.get('version')!r} is not the version of tag {ref}")
     main_ref = None
     for cand in (f"refs/heads/{main_branch}", f"refs/remotes/origin/{main_branch}"):
         if git(repo, "rev-parse", "-q", "--verify", cand).returncode == 0:
@@ -257,7 +295,7 @@ def check_entry(entry, repos_root: Path, main_branch: str):
         problems.append(f"no {main_branch!r} branch in {repo} (local or origin/) to check the tag against")
     elif git(repo, "merge-base", "--is-ancestor", f"refs/tags/{ref}^{{commit}}", main_ref).returncode != 0:
         problems.append(f"tag {ref} is not reachable from {main_ref} (tag the merged {main_branch} commit)")
-    return problems, pj
+    return problems, pj, notes
 
 
 def check_dependencies(name, pj, pinned, own_marketplace):
@@ -319,27 +357,27 @@ def main(argv=None) -> int:
     results = []
     for entry in entries:
         try:
-            problems, pj = check_entry(entry, repos_root, args.main_branch)
+            problems, pj, entry_notes = check_entry(entry, repos_root, args.main_branch)
         except Exception as e:  # noqa: BLE001 - report and keep checking the other entries
-            problems, pj = [f"unexpected error: {type(e).__name__}: {e}"], None
+            problems, pj, entry_notes = [f"unexpected error: {type(e).__name__}: {e}"], None, []
         n = counts.get(entry.get("name"), 0) if isinstance(entry, dict) else 0
         if n > 1:
             problems = [f"duplicate plugin name {entry['name']!r}: {n} entries in the catalog; "
                         "keep exactly one (claude plugin validate rejects duplicates)"] + problems
-        results.append((entry, problems, pj))
+        results.append((entry, problems, pj, entry_notes))
     pinned = {}
-    for entry, _problems, pj in results:
+    for entry, _problems, pj, _notes in results:
         if isinstance(entry, dict) and isinstance(entry.get("name"), str):
             v = pj.get("version") if isinstance(pj, dict) else None
             pinned[entry["name"]] = v if isinstance(v, str) else None
     failures = 0
-    for entry, problems, pj in results:
+    for entry, problems, pj, entry_notes in results:
         name = entry.get("name") if isinstance(entry, dict) else repr(entry)
-        notes = []
+        notes = list(entry_notes)
         if isinstance(pj, dict):
             try:
-                dp, notes = check_dependencies(name, pj, pinned, own)
-                problems = problems + dp
+                dp, dep_notes = check_dependencies(name, pj, pinned, own)
+                problems, notes = problems + dp, notes + dep_notes
             except Exception as e:  # noqa: BLE001
                 problems = problems + [f"unexpected error checking dependencies: {type(e).__name__}: {e}"]
         status = "ok" if not problems else "FAIL"

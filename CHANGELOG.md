@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-29: conductor-kernel 0.2.11, conductor-dev 1.2.11, governance 0.3.16
+
+- The memory-prefix fix. The bulletproof-memory server's docs register it as `bulletproof-memory`,
+  so its tools arrive as `mcp__bulletproof-memory__*`; these three plugins named only
+  `mcp__claude-memory__*`.
+  - conductor-kernel 0.2.11 and conductor-dev 1.2.11: the agents that use memory list each memory
+    tool under both names, so they can call the server as its docs register it.
+  - governance 0.3.16: the memory guards match both names. Under the `bulletproof-memory`
+    registration, a credential written into memory was not blocked before.
+- conductor-dev's own marketplace pins conductor-kernel `0.2.11`.
+- Each entry's `sha` moves with its `ref` to the commit of the new tag.
+
 ## Unreleased
 
 - CI runs `scripts/check-release.py` against anonymous HTTPS clones of every plugin repository

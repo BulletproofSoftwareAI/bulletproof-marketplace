@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- CI runs `scripts/check-release.py` against anonymous HTTPS clones of every plugin repository
+  listed in the catalog. The repositories are public, so no token is needed; the workflow comment
+  that said they were private is removed. No catalog change.
+
 ## 2026-11-28 (2): governance 0.3.15, compliance 0.1.0.dev15
 
 - governance pinned to 0.3.15: one install name, `governance@bulletproof`, in its README and

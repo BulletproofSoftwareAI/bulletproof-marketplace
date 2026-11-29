@@ -18,10 +18,8 @@ jobs:
       - name: Syntax check (compile all Python)
         run: git ls-files -z '*.py' | xargs -0 python -m compileall -q
       - name: Catalog parses and every entry pins a release tag
-        # The plugin repositories are private and this workflow's token reads only this
-        # repository, so scripts/check-release.py (which needs a checkout of each plugin repo)
-        # cannot run here; maintainers run it before a catalog change, as the README says.
-        # This step checks what can be checked from the catalog alone.
+        # Checks what can be checked from the catalog alone; the next step checks each entry
+        # against its plugin repository.
         run: |
           python - <<'PY'
           import json, re, sys
@@ -48,5 +46,29 @@ jobs:
           print(f"{len(cat['plugins'])} entries checked, {len(bad)} problems")
           sys.exit(1 if bad else 0)
           PY
+      - name: Catalog entries match their plugin repositories (scripts/check-release.py)
+        # The plugin repositories are public, so they are cloned anonymously over HTTPS: no token
+        # and no credential helper. Blobless clones carry every tag and origin/main, which is what
+        # check-release.py reads.
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -o pipefail
+          root="$RUNNER_TEMP/plugin-repos"
+          mkdir -p "$root"
+          python - <<'PY' | sort -u > "$RUNNER_TEMP/plugin-urls.txt"
+          import json, re, sys
+          ok = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.git$")
+          for e in json.load(open(".claude-plugin/marketplace.json"))["plugins"]:
+              s = e["source"]
+              url = s.get("url", "") if s.get("source") == "git-subdir" else f"https://github.com/{s.get('repo', '')}.git"
+              if not ok.match(url):
+                  sys.exit(f"::error::{e.get('name')}: {url!r} is not a https://github.com/<owner>/<repo>.git URL")
+              print(url)
+          PY
+          while read -r url; do
+            git -c credential.helper= clone --quiet --filter=blob:none --no-checkout "$url" "$root/$(basename "$url" .git)"
+          done < "$RUNNER_TEMP/plugin-urls.txt"
+          python scripts/check-release.py --repos-root "$root"
       - name: Unit tests (hermetic; throwaway git repositories, no network)
         run: python -m unittest discover -s tests

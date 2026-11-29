@@ -53,6 +53,7 @@ jobs:
         env:
           GIT_TERMINAL_PROMPT: '0'
         run: |
+          set -o pipefail
           root="$RUNNER_TEMP/plugin-repos"
           mkdir -p "$root"
           python - <<'PY' | sort -u > "$RUNNER_TEMP/plugin-urls.txt"

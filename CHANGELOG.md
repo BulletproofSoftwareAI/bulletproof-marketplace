@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-30: conductor-dev 1.2.12
+
+- conductor-dev 1.2.12: the hardening gate works against a stock, production-mode Code Hardener.
+  With the new `CODEHARDENER_API_KEY` set, it sends `Authorization: ApiKey <key>` instead of the
+  `X-User-Id` header that a production Code Hardener refuses. The default URL is now
+  `http://localhost:4000`, and the health probe asks `/health` first. The key's permissions and how
+  to create it are in conductor-dev's README.
+- conductor-dev's own marketplace still pins conductor-kernel `0.2.11`.
+- The conductor-dev entry's `sha` moves with its `ref` to the commit of the new tag.
+
 ## 2026-11-29: conductor-kernel 0.2.11, conductor-dev 1.2.11, governance 0.3.16
 
 - The memory-prefix fix. The bulletproof-memory server's docs register it as `bulletproof-memory`,

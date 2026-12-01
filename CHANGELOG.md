@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-30: conductor-dev 1.2.13
+
+- conductor-dev 1.2.13: the hardening gate's project create sends `"consent": "denied"`.
+  Code Hardener 0.2.2 refuses a project create without an explicit LLM egress-consent
+  decision (`400 CONSENT_REQUIRED`), so the gate's first call on a new project failed. With
+  `denied`, Code Hardener never sends the project's code to an LLM; its scanners run either way.
+- conductor-dev's own marketplace still pins conductor-kernel `0.2.11`.
+- The conductor-dev entry's `sha` moves with its `ref` to the commit of the new tag.
+
 ## 2026-11-30: conductor-dev 1.2.12
 
 - conductor-dev 1.2.12: the hardening gate works against a stock, production-mode Code Hardener.

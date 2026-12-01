@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-01: release steps out of the README
+
+- The maintainers' release steps moved, unchanged, from the README to `docs/RELEASING.md`. The README is for people installing the plugins; no catalogue entry changes.
+
 ## 2026-11-30: conductor-dev 1.2.13
 
 - conductor-dev 1.2.13: the hardening gate's project create sends `"consent": "denied"`.

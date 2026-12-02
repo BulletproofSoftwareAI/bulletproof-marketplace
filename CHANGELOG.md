@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02: CodeQL code scanning
+
+- New workflow `.github/workflows/codeql.yml`: CodeQL (`security-extended` queries) analyses the
+  Python scripts and tests and the workflows themselves (`actions`) on every push and pull request
+  to main, weekly, and on demand. No catalogue entry changes.
+
 ## 2026-12-01: release steps out of the README
 
 - The maintainers' release steps moved, unchanged, from the README to `docs/RELEASING.md`. The README is for people installing the plugins; no catalogue entry changes.

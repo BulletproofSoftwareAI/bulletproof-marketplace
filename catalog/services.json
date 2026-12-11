@@ -1,0 +1,36 @@
+{
+  "contract": "catalog/v1",
+  "services": [
+    {
+      "name": "agentdr",
+      "kind": "service",
+      "title": "AgentDR",
+      "description": "Detection and response for agents: signed telemetry, tiered detection (rules, session, local LLM judge), alerts.",
+      "repo": "BulletproofSoftwareAI/bulletproof-agentdr",
+      "ref": "v0.3.0",
+      "commit": "a11c999f0126f7df7387f078d279570ff74cea42",
+      "version": "0.3.0",
+      "image": {
+        "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentdr:0.3.0",
+        "digest": "sha256:d9764e42d52fa9c35bd837026bbaaeefa9425661f4ec1109040cbe6b35405c3a",
+        "cosign": {
+          "certificate_identity_regexp": "^https://github.com/BulletproofSoftwareAI/bulletproof-agentdr/\\.github/workflows/release\\.yml@refs/tags/v",
+          "certificate_oidc_issuer": "https://token.actions.githubusercontent.com"
+        }
+      },
+      "install": {
+        "script": "https://github.com/BulletproofSoftwareAI/bulletproof-agentdr/releases/download/v0.3.0/install.sh",
+        "sha256": "b39053b89da1d478a2ea34ebf62bbf4b955a0204224eb54952d681d53ec334f1",
+        "command": "sh install.sh"
+      },
+      "port": {"default": 8701, "env": "AGENTDR_PORT"},
+      "health": {"path": "/health", "contract": "health/v1"},
+      "contracts": {"provides": ["health/v1"], "consumes": ["events/v1", "aab/v1"]},
+      "optional_links": [
+        {"tool": "authz-broker", "env": ["AGENTDR_BROKER_URL", "AGENTDR_BROKER_TOKEN"], "role": "auditor"},
+        {"tool": "event-router", "env": ["AGENTDR_ROUTER_URL", "AGENTDR_ROUTER_TOKEN"]}
+      ],
+      "off_switch": "docker compose -f ~/agentdr/compose.yaml down"
+    }
+  ]
+}

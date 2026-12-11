@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-11: bulletproof-compliance 0.1.0
+
+- bulletproof-compliance 0.1.0, its first stable release: the plugin installs the `bpc` client on
+  first use, from the source of the tag it was installed from (`plugin/bpc.lock` pins tag `v0.1.0`
+  and that source's sha256), so it no longer needs `bpc` installed by hand. New skill
+  `build-compliance-report` (`bpc report`: a control-mapped report for one conductor build).
+- The entry's `ref` moves to `v0.1.0` and its `sha` to the commit that tag points at; its
+  description and the README say the plugin installs `bpc` itself.
+
 ## 2026-12-02: CodeQL code scanning
 
 - New workflow `.github/workflows/codeql.yml`: CodeQL (`security-extended` queries) analyses the

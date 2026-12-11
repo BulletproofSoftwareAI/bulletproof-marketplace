@@ -70,7 +70,7 @@ jobs:
             git -c credential.helper= clone --quiet --filter=blob:none --no-checkout "$url" "$root/$(basename "$url" .git)"
           done < "$RUNNER_TEMP/plugin-urls.txt"
           python scripts/check-release.py --repos-root "$root"
-      - name: Service entries (catalog/v1 DRAFT) pin real release tags (scripts/check-services.py)
+      - name: Service entries (catalog/v1 DRAFT) pin the published tag commit, install.sh and image digest (scripts/check-services.py)
         run: python scripts/check-services.py --remote
       - name: Unit tests (hermetic; throwaway git repositories, no network)
         run: python -m unittest discover -s tests

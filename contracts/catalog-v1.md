@@ -1,7 +1,7 @@
 # catalog/v1 — DRAFT
 
 > Status: **draft for review** (2026-12-11), part of the standalone-tools reset. Not yet
-> binding. First entry: bulletproof-agentxdr v0.4.0.
+> binding. First entry: bulletproof-agentxdr v0.4.2.
 
 The catalog lists every Bulletproof tool, what release to install, how to install it, and
 which contracts it speaks, so an installer can offer any combination and a dashboard can
@@ -24,11 +24,11 @@ find each tool.
   "title": "AgentXDR",
   "description": "Detection and response for agents: signed telemetry, tiered detection, alerts.",
   "repo": "BulletproofSoftwareAI/bulletproof-agentxdr",
-  "ref": "v0.4.0",
+  "ref": "v0.4.2",
   "commit": "<40-hex: the tag's commit>",
-  "version": "0.4.0",
+  "version": "0.4.2",
   "image": {
-    "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentxdr:0.4.0",
+    "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentxdr:0.4.2",
     "digest": "sha256:<64-hex>",
     "cosign": {
       "certificate_identity_regexp": "^https://github.com/BulletproofSoftwareAI/bulletproof-agentxdr/\\.github/workflows/release\\.yml@refs/tags/v",
@@ -36,7 +36,7 @@ find each tool.
     }
   },
   "install": {
-    "script": "https://github.com/BulletproofSoftwareAI/bulletproof-agentxdr/releases/download/v0.4.0/install.sh",
+    "script": "https://github.com/BulletproofSoftwareAI/bulletproof-agentxdr/releases/download/v0.4.2/install.sh",
     "sha256": "<64-hex of install.sh>",
     "command": "sh install.sh"
   },

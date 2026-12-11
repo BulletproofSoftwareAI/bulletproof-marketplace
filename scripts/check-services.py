@@ -4,8 +4,10 @@
 Offline checks: the shape catalog/services.schema.json describes (required fields, patterns),
 names unique across services and plugins, ref == "v" + version, the image tag equals the
 version, the install script is that release's, and the default port is in PORTS.md with its
-variable. With --remote, also resolve each ref with `git ls-remote` and require the pinned
-commit to be the tag's peeled commit.
+variable. With --remote (run only when the offline checks pass), also check every pin against
+what is published: the pinned commit is the tag's peeled commit (`git ls-remote`), the pinned
+sha256 is that of the release's install.sh, and the pinned digest is what ghcr.io serves for
+the image tag (read anonymously, so the package must be public).
 
 Exit 0 when every check passes, 1 otherwise (one line per problem).
 """
@@ -13,10 +15,13 @@ Exit 0 when every check passes, 1 otherwise (one line per problem).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
 import sys
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +29,9 @@ REQUIRED = ["name", "kind", "title", "description", "repo", "ref", "commit", "ve
             "install", "port", "health", "contracts", "off_switch"]
 SEMVER = r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?"
 CONTRACT = re.compile(r"^[a-z0-9-]+/v[0-9]+$")
+# A multi-arch image tag resolves to an index; accept every manifest shape ghcr.io serves.
+MANIFEST_TYPES = ("application/vnd.oci.image.index.v1+json", "application/vnd.docker.distribution.manifest.list.v2+json",
+                  "application/vnd.oci.image.manifest.v1+json", "application/vnd.docker.distribution.manifest.v2+json")
 
 
 def check(services_doc: dict, plugin_names: set[str], ports_md: str) -> list[str]:
@@ -90,18 +98,50 @@ def remote_commit(repo: str, ref: str) -> str | None:
     return refs.get(f"refs/tags/{ref}^{{}}") or refs.get(f"refs/tags/{ref}")
 
 
+def remote_sha256(url: str) -> str:
+    """sha256 of the file a release asset URL serves (following GitHub's redirect)."""
+    with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310 - https URL pinned by check()
+        return hashlib.sha256(resp.read()).hexdigest()
+
+
+def remote_image_digest(image_ref: str) -> str | None:
+    """The digest ghcr.io serves for ``ghcr.io/<name>:<tag>``, read anonymously (public packages)."""
+    name, tag = image_ref.removeprefix("ghcr.io/").rsplit(":", 1)
+    scope = urllib.parse.quote(f"repository:{name}:pull", safe="")
+    with urllib.request.urlopen(f"https://ghcr.io/token?scope={scope}", timeout=60) as resp:  # noqa: S310
+        token = json.load(resp)["token"]
+    req = urllib.request.Request(f"https://ghcr.io/v2/{name}/manifests/{tag}", method="HEAD", headers={
+        "Authorization": f"Bearer {token}", "Accept": ", ".join(MANIFEST_TYPES)})
+    with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
+        return resp.headers.get("Docker-Content-Digest")
+
+
+def check_remote(e: dict) -> list[str]:
+    bad: list[str] = []
+    name = e.get("name", "?")
+    got = remote_commit(e["repo"], e["ref"])
+    if got != e.get("commit"):
+        bad.append(f"{name}: {e['ref']} resolves to {got}, not the pinned {e.get('commit')}")
+    sha = remote_sha256(e["install"]["script"])
+    if sha != e["install"].get("sha256"):
+        bad.append(f"{name}: the released install.sh has sha256 {sha}, not the pinned {e['install'].get('sha256')}")
+    digest = remote_image_digest(e["image"]["ref"])
+    if digest != e["image"].get("digest"):
+        bad.append(f"{name}: {e['image']['ref']} serves {digest}, not the pinned {e['image'].get('digest')}")
+    return bad
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--remote", action="store_true", help="also resolve each tag with git ls-remote")
+    ap.add_argument("--remote", action="store_true",
+                    help="also check the pins against GitHub and ghcr.io (tag commit, install.sh sha256, image digest)")
     args = ap.parse_args()
     doc = json.loads((ROOT / "catalog/services.json").read_text())
     plugins = {p["name"] for p in json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())["plugins"]}
     bad = check(doc, plugins, (ROOT / "PORTS.md").read_text())
-    if args.remote:
+    if args.remote and not bad:
         for e in doc.get("services", []):
-            got = remote_commit(e["repo"], e["ref"])
-            if got != e.get("commit"):
-                bad.append(f"{e['name']}: {e['ref']} resolves to {got}, not the pinned {e.get('commit')}")
+            bad.extend(check_remote(e))
     for line in bad:
         print(line)
     print(f"{len(doc.get('services', []))} service entries: " + ("ok" if not bad else f"{len(bad)} problems"))

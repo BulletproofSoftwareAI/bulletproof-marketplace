@@ -1,7 +1,7 @@
 # health/v1 — DRAFT
 
 > Status: **draft for review** (2026-12-11), part of the standalone-tools reset. Not yet
-> binding on any tool. First implementation: bulletproof-agentxdr v0.4.0.
+> binding on any tool. First implementation: bulletproof-agentxdr v0.4.2.
 
 Every Bulletproof service answers one public health request in one shape, so a dashboard,
 an installer or a monitor can show any tool, or show it as not installed, without knowing
@@ -21,7 +21,7 @@ in-process state and never calls a dependency synchronously.
 {
   "contract": "health/v1",
   "name": "agentxdr",
-  "version": "0.4.0",
+  "version": "0.4.2",
   "status": "degraded",
   "checks": [
     {"name": "ledger", "status": "ok", "detail": "1204 records"},
@@ -70,4 +70,4 @@ Readers ignore fields they do not know, so a tool may add its own top-level fiel
 A tool conforms when its own tests show: the shape above; 503 only when a required check
 is down; every optional dependency `off` when unconfigured and `degraded` (not `down`)
 when it fails; and no URL or secret in any `detail`. AgentXDR's are in
-`tests/test_health.py` (bulletproof-agentxdr v0.4.0).
+`tests/test_health.py` (bulletproof-agentxdr v0.4.2).

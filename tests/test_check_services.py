@@ -59,5 +59,36 @@ class CheckServicesTest(unittest.TestCase):
                 self.assertTrue(any(problem in line for line in bad), bad)
 
 
+class RemotePinsTest(unittest.TestCase):
+    """--remote compares every pin with what is published; the network calls are stubbed here."""
+
+    def setUp(self):
+        self.entry = DOC["services"][0]
+        self.published = {"commit": self.entry["commit"], "sha": self.entry["install"]["sha256"],
+                          "digest": self.entry["image"]["digest"]}
+        self.saved = (cs.remote_commit, cs.remote_sha256, cs.remote_image_digest)
+        cs.remote_commit = lambda repo, ref: self.published["commit"]
+        cs.remote_sha256 = lambda url: self.published["sha"]
+        cs.remote_image_digest = lambda ref: self.published["digest"]
+
+    def tearDown(self):
+        cs.remote_commit, cs.remote_sha256, cs.remote_image_digest = self.saved
+
+    def test_pins_that_match_what_is_published_pass(self):
+        self.assertEqual(cs.check_remote(self.entry), [])
+
+    def test_each_pin_that_differs_from_what_is_published_fails(self):
+        for key, problem in (("commit", "resolves to"), ("sha", "install.sh has sha256"), ("digest", "serves")):
+            with self.subTest(pin=key):
+                good = self.published[key]
+                self.published[key] = "0" * len(good)
+                try:
+                    bad = cs.check_remote(self.entry)
+                finally:
+                    self.published[key] = good
+                self.assertEqual(len(bad), 1, bad)
+                self.assertIn(problem, bad[0])
+
+
 if __name__ == "__main__":
     unittest.main()

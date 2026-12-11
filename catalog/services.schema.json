@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BulletproofSoftwareAI/bulletproof-marketplace/catalog/services.schema.json",
+  "title": "Bulletproof catalog/v1: service entries (DRAFT)",
+  "type": "object",
+  "required": ["contract", "services"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": {"const": "catalog/v1"},
+    "services": {"type": "array", "items": {"$ref": "#/$defs/service"}}
+  },
+  "$defs": {
+    "hex40": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "contractId": {"type": "string", "pattern": "^[a-z0-9-]+/v[0-9]+$"},
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "title", "description", "repo", "ref", "commit", "version", "image",
+                   "install", "port", "health", "contracts", "off_switch"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "kind": {"const": "service"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 60},
+        "description": {"type": "string", "minLength": 1, "maxLength": 200},
+        "repo": {"type": "string", "pattern": "^BulletproofSoftwareAI/[A-Za-z0-9._-]+$"},
+        "ref": {"type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.-]+)?$"},
+        "commit": {"$ref": "#/$defs/hex40"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.-]+)?$"},
+        "image": {
+          "type": "object", "additionalProperties": false, "required": ["ref", "digest", "cosign"],
+          "properties": {
+            "ref": {"type": "string", "pattern": "^ghcr\\.io/bulletproofsoftwareai/[a-z0-9._-]+:[0-9A-Za-z.+-]+$"},
+            "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+            "cosign": {
+              "type": "object", "additionalProperties": false,
+              "required": ["certificate_identity_regexp", "certificate_oidc_issuer"],
+              "properties": {
+                "certificate_identity_regexp": {"type": "string", "pattern": "^\\^https://github\\.com/BulletproofSoftwareAI/"},
+                "certificate_oidc_issuer": {"const": "https://token.actions.githubusercontent.com"}
+              }
+            }
+          }
+        },
+        "install": {
+          "type": "object", "additionalProperties": false, "required": ["script", "sha256", "command"],
+          "properties": {
+            "script": {"type": "string", "pattern": "^https://github\\.com/BulletproofSoftwareAI/[A-Za-z0-9._-]+/releases/download/v"},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "command": {"type": "string", "minLength": 1}
+          }
+        },
+        "port": {
+          "type": "object", "additionalProperties": false, "required": ["default", "env"],
+          "properties": {"default": {"type": "integer", "minimum": 1024, "maximum": 65535},
+                         "env": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}}
+        },
+        "health": {
+          "type": "object", "additionalProperties": false, "required": ["path", "contract"],
+          "properties": {"path": {"type": "string", "pattern": "^/"}, "contract": {"const": "health/v1"}}
+        },
+        "contracts": {
+          "type": "object", "additionalProperties": false, "required": ["provides", "consumes"],
+          "properties": {"provides": {"type": "array", "items": {"$ref": "#/$defs/contractId"}, "uniqueItems": true},
+                         "consumes": {"type": "array", "items": {"$ref": "#/$defs/contractId"}, "uniqueItems": true}}
+        },
+        "optional_links": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["tool", "env"],
+            "properties": {"tool": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+                           "env": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}},
+                           "role": {"type": "string"}}
+          }
+        },
+        "off_switch": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

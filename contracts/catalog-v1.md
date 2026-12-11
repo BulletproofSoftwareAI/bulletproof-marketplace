@@ -1,7 +1,7 @@
 # catalog/v1 — DRAFT
 
 > Status: **draft for review** (2026-12-11), part of the standalone-tools reset. Not yet
-> binding. First entry: bulletproof-agentdr v0.3.0.
+> binding. First entry: bulletproof-agentxdr v0.4.0.
 
 The catalog lists every Bulletproof tool, what release to install, how to install it, and
 which contracts it speaks, so an installer can offer any combination and a dashboard can
@@ -19,35 +19,35 @@ find each tool.
 
 ```json
 {
-  "name": "agentdr",
+  "name": "agentxdr",
   "kind": "service",
-  "title": "AgentDR",
+  "title": "AgentXDR",
   "description": "Detection and response for agents: signed telemetry, tiered detection, alerts.",
-  "repo": "BulletproofSoftwareAI/bulletproof-agentdr",
-  "ref": "v0.3.0",
+  "repo": "BulletproofSoftwareAI/bulletproof-agentxdr",
+  "ref": "v0.4.0",
   "commit": "<40-hex: the tag's commit>",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "image": {
-    "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentdr:0.3.0",
+    "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentxdr:0.4.0",
     "digest": "sha256:<64-hex>",
     "cosign": {
-      "certificate_identity_regexp": "^https://github.com/BulletproofSoftwareAI/bulletproof-agentdr/\\.github/workflows/release\\.yml@refs/tags/v",
+      "certificate_identity_regexp": "^https://github.com/BulletproofSoftwareAI/bulletproof-agentxdr/\\.github/workflows/release\\.yml@refs/tags/v",
       "certificate_oidc_issuer": "https://token.actions.githubusercontent.com"
     }
   },
   "install": {
-    "script": "https://github.com/BulletproofSoftwareAI/bulletproof-agentdr/releases/download/v0.3.0/install.sh",
+    "script": "https://github.com/BulletproofSoftwareAI/bulletproof-agentxdr/releases/download/v0.4.0/install.sh",
     "sha256": "<64-hex of install.sh>",
     "command": "sh install.sh"
   },
-  "port": {"default": 8701, "env": "AGENTDR_PORT"},
+  "port": {"default": 8701, "env": "AGENTXDR_PORT"},
   "health": {"path": "/health", "contract": "health/v1"},
   "contracts": {"provides": ["health/v1"], "consumes": ["events/v1", "aab/v1"]},
   "optional_links": [
-    {"tool": "authz-broker", "env": ["AGENTDR_BROKER_URL", "AGENTDR_BROKER_TOKEN"], "role": "auditor"},
-    {"tool": "event-router", "env": ["AGENTDR_ROUTER_URL", "AGENTDR_ROUTER_TOKEN"]}
+    {"tool": "authz-broker", "env": ["AGENTXDR_BROKER_URL", "AGENTXDR_BROKER_TOKEN"], "role": "auditor"},
+    {"tool": "event-router", "env": ["AGENTXDR_ROUTER_URL", "AGENTXDR_ROUTER_TOKEN"]}
   ],
-  "off_switch": "docker compose -f ~/agentdr/compose.yaml down"
+  "off_switch": "docker compose -f ~/agentxdr/compose.yaml down"
 }
 ```
 

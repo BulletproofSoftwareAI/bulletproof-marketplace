@@ -24,7 +24,7 @@ same container ports, reached only through the suite's own gateways.
 | 8097 | bulletproof-agent-economics | economics API | `ECONOMICS_PORT` |
 | 8098 | bulletproof-agent-economics | economics dashboard | `DASHBOARD_PORT` |
 | 8100 | bulletproof-a2a-gateway | A2A gateway API (memory's `A2A_GATEWAY_URL` defaults here) | `A2A_GATEWAY_PORT` |
-| 8701 | bulletproof-agentdr | AgentDR API and analyst console (`/console`) | `AGENTDR_PORT` |
+| 8701 | bulletproof-agentxdr | AgentXDR API and analyst console (`/console`) | `AGENTXDR_PORT` |
 | 8740 | bulletproof-compliance | `bpcd` compliance server | `BPCD_PORT` |
 | none | bulletproof-process-knowledge-mcp | MCP server over stdio | |
 

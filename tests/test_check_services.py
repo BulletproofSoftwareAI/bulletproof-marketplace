@@ -19,7 +19,7 @@ BAD = [
     ({"ref": "v9.9.9"}, "is not v<version>"),
     ({"commit": "main"}, "commit is not 40 hex"),
     ({"image__digest": "latest"}, "digest is not sha256"),
-    ({"image__ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentdr:latest"}, "image ref is not"),
+    ({"image__ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentxdr:latest"}, "image ref is not"),
     ({"image__cosign__certificate_identity_regexp": "^https://github.com/evil/repo/"}, "cosign identity"),
     ({"install__script": "https://example.com/install.sh"}, "install script is not"),
     ({"port__default": 8999}, "is not in PORTS.md"),

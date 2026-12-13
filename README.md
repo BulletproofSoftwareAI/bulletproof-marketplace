@@ -11,7 +11,7 @@ each pinned to a release tag, so you install compatible versions together and re
 | `governance` | Approval gates, audit trail and opt-in guard hooks |
 | `bulletproof-orchestrator` | Scout / verifier / worker subagents with a citation contract |
 | `validation-gate` | Completion gate: a judge model (local Ollama, your Claude subscription via the `claude` CLI, or an opt-in API) must fail to disprove a done-claim before the turn ends |
-| `bulletproof-compliance` | Records sessions and tool use as evidence in a bulletproof-compliance (`bpcd`) server, plus its MCP tools; needs the `bpc` client on `PATH` (see that repo) |
+| `bulletproof-compliance` | Records sessions and tool use as evidence in a bulletproof-compliance (`bpcd`) server, plus its MCP tools; the plugin installs the `bpc` client on first use |
 
 ## Install
 
@@ -48,7 +48,7 @@ anonymously.
 
 Each plugin's version lives in its own `.claude-plugin/plugin.json`, and each catalog entry points at a
 `<plugin>--v<version>` tag. The one exception is bulletproof-compliance, a plugin in the `plugin/`
-directory of a product repo: its entry pins that repo's own release tag (`v0.1.0.dev14`), so no other
+directory of a product repo: its entry pins that repo's own release tag (`v0.1.0`), so no other
 plugin can declare a dependency on it. A new release is a new tag plus a catalog commit that moves the
 entry to it.
 

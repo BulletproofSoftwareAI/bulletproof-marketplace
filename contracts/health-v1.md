@@ -1,7 +1,7 @@
 # health/v1 — DRAFT
 
 > Status: **draft for review** (2026-12-11), part of the standalone-tools reset. Not yet
-> binding on any tool. First implementation: bulletproof-agentxdr v0.4.2.
+> binding on any tool. First implementation: bulletproof-agentxdr (since v0.4.2; the catalog pins v0.4.3).
 
 Every Bulletproof service answers one public health request in one shape, so a dashboard,
 an installer or a monitor can show any tool, or show it as not installed, without knowing

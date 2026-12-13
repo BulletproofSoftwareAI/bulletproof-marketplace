@@ -15,30 +15,53 @@ DOC = json.loads((ROOT / "catalog/services.json").read_text())
 PLUGINS = {p["name"] for p in json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())["plugins"]}
 PORTS = (ROOT / "PORTS.md").read_text()
 
+# Every rule, each with an entry it must refuse. The entry changed is the one named (agentxdr has
+# an install and serves health/v1; event-router uses the shared release workflow's signer).
 BAD = [
-    ({"ref": "v9.9.9"}, "is not v<version>"),
-    ({"commit": "main"}, "commit is not 40 hex"),
-    ({"image__digest": "latest"}, "digest is not sha256"),
-    ({"image__ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentxdr:latest"}, "image ref is not"),
-    ({"image__cosign__certificate_identity_regexp": "^https://github.com/evil/repo/"}, "cosign identity"),
-    ({"install__script": "https://example.com/install.sh"}, "install script is not"),
-    ({"port__default": 8999}, "is not in PORTS.md"),
-    ({"contracts__provides": ["events/v1"]}, "must provide health/v1"),
-    ({"name": "governance"}, "already used"),
-    ({"off_switch": None}, "missing off_switch"),
-    ({"surprise": 1}, "unknown fields"),
+    ("agentxdr", {"ref": "v9.9.9"}, "is not v<version>"),
+    ("agentxdr", {"commit": "main"}, "commit is not 40 hex"),
+    ("agentxdr", {"images__0__digest": "latest"}, "digest of"),
+    ("agentxdr", {"images__0__ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentxdr:latest"}, "image ref"),
+    ("agentxdr", {"images": []}, "at least one image"),
+    ("memory", {"images__1__ref": "ghcr.io/bulletproofsoftwareai/bulletproof-memory-mcp-server:3.0.0"}, "listed twice"),
+    ("agentxdr", {"signer__certificate_identity_regexp": "^https://github.com/evil/repo/"}, "signer identity"),
+    ("agentxdr", {"signer__certificate_identity_regexp": "^https://github.com/BulletproofSoftwareAI/bulletproof-memory/"}, "signer identity"),
+    ("event-router", {"signer__github_workflow_repository": "BulletproofSoftwareAI/bulletproof-memory"}, "github_workflow_repository"),
+    ("event-router", {"signer__github_workflow_repository": None}, "github_workflow_repository"),
+    ("agentxdr", {"signer__certificate_oidc_issuer": "https://accounts.google.com"}, "issuer"),
+    ("agentxdr", {"install__script": "https://example.com/install.sh"}, "install script is not"),
+    ("agentxdr", {"install__sha256": "abc"}, "install sha256"),
+    ("agentxdr", {"off_switch": None}, "must name its off_switch"),
+    ("agentxdr", {"ports__0__default": 8999}, "is not in PORTS.md"),
+    ("agentxdr", {"ports__0__env": "OTHER_PORT"}, "is not in PORTS.md"),
+    ("event-router", {"ports__0__default": 8086}, "is not in PORTS.md"),
+    ("agentxdr", {"health__port": 9999}, "health port"),
+    ("agentxdr", {"health__path": "health"}, "health path"),
+    ("agentxdr", {"contracts__provides": ["events/v1"]}, "disagree about health/v1"),
+    ("event-router", {"contracts__provides": ["events/v1", "health/v1"]}, "disagree about health/v1"),
+    ("event-router", {"contracts__consumes": ["events"]}, "must be unique"),
+    ("agentxdr", {"name": "governance"}, "already used"),
+    ("agentxdr", {"name": "event-router"}, "already used"),
+    ("agentxdr", {"signer": None}, "missing signer"),
+    ("agentxdr", {"surprise": 1}, "unknown fields"),
 ]
 
 
-def with_entry(changes):
+def entry_named(doc, name):
+    return next(e for e in doc["services"] if e["name"] == name)
+
+
+def with_entry(name, changes):
     doc = copy.deepcopy(DOC)
-    entry = doc["services"][0]
+    entry = entry_named(doc, name)
     for path, value in changes.items():
         target = entry
         *parents, leaf = path.split("__")
         for p in parents:
-            target = target[p]
-        if value is None:
+            target = target[int(p)] if isinstance(target, list) else target[p]
+        if isinstance(target, list):
+            target[int(leaf)] = value
+        elif value is None:
             del target[leaf]
         else:
             target[leaf] = value
@@ -53,26 +76,43 @@ class CheckServicesTest(unittest.TestCase):
         self.assertFalse({s["name"] for s in DOC["services"]} & PLUGINS)
 
     def test_each_rule_refuses_a_bad_entry(self):
-        for changes, problem in BAD:
-            with self.subTest(changes=changes):
-                bad = cs.check(with_entry(changes), PLUGINS, PORTS)
+        for name, changes, problem in BAD:
+            with self.subTest(entry=name, changes=changes):
+                bad = cs.check(with_entry(name, changes), PLUGINS, PORTS)
                 self.assertTrue(any(problem in line for line in bad), bad)
+
+    def test_an_entry_without_install_or_health_is_allowed(self):
+        """A tool that ships no install.sh and no health/v1 is listed by its signed images alone."""
+        doc = with_entry("agentxdr", {"install": None, "off_switch": None, "health": None,
+                                      "contracts__provides": []})
+        self.assertEqual(cs.check(doc, PLUGINS, PORTS), [])
+
+    def test_the_shared_identity_is_only_accepted_with_the_repository_pinned(self):
+        entry = entry_named(DOC, "event-router")
+        self.assertEqual(entry["signer"]["certificate_identity_regexp"], cs.SHARED_IDENTITY)
+        self.assertEqual(entry["signer"]["github_workflow_repository"], entry["repo"])
+
+    def test_every_service_entry_validates_against_the_json_schema_shape(self):
+        """The checker's field lists agree with services.schema.json (no jsonschema dependency)."""
+        schema = json.loads((ROOT / "catalog/services.schema.json").read_text())["$defs"]["service"]
+        self.assertEqual(set(schema["required"]), set(cs.REQUIRED))
+        self.assertEqual(set(schema["properties"]) - set(schema["required"]), cs.OPTIONAL)
 
 
 class RemotePinsTest(unittest.TestCase):
     """--remote compares every pin with what is published; the network calls are stubbed here."""
 
     def setUp(self):
-        self.entry = DOC["services"][0]
+        self.entry = entry_named(DOC, "agentxdr")
         self.published = {"commit": self.entry["commit"], "sha": self.entry["install"]["sha256"],
-                          "digest": self.entry["image"]["digest"]}
-        self.saved = (cs.remote_commit, cs.remote_sha256, cs.remote_image_digest)
+                          "digest": self.entry["images"][0]["digest"]}
+        self.saved = (cs.remote_commit, cs.remote_sha256, cs.remote_image_digest, cs.cosign_verify)
         cs.remote_commit = lambda repo, ref: self.published["commit"]
         cs.remote_sha256 = lambda url: self.published["sha"]
         cs.remote_image_digest = lambda ref: self.published["digest"]
 
     def tearDown(self):
-        cs.remote_commit, cs.remote_sha256, cs.remote_image_digest = self.saved
+        cs.remote_commit, cs.remote_sha256, cs.remote_image_digest, cs.cosign_verify = self.saved
 
     def test_pins_that_match_what_is_published_pass(self):
         self.assertEqual(cs.check_remote(self.entry), [])
@@ -88,6 +128,40 @@ class RemotePinsTest(unittest.TestCase):
                     self.published[key] = good
                 self.assertEqual(len(bad), 1, bad)
                 self.assertIn(problem, bad[0])
+
+    def test_every_image_of_a_multi_image_entry_is_compared(self):
+        memory = entry_named(DOC, "memory")
+        served = {i["ref"]: i["digest"] for i in memory["images"]}
+        served[memory["images"][1]["ref"]] = "sha256:" + "0" * 64
+        cs.remote_image_digest = lambda ref: served[ref]
+        cs.remote_commit = lambda repo, ref: memory["commit"]
+        bad = cs.check_remote(memory)
+        self.assertEqual(len(bad), 1, bad)
+        self.assertIn(memory["images"][1]["ref"], bad[0])
+
+    def test_an_entry_without_install_fetches_no_install_script(self):
+        def no_fetch(url):
+            raise AssertionError(f"fetched {url}")
+        cs.remote_sha256 = no_fetch
+        router = entry_named(DOC, "event-router")
+        cs.remote_commit = lambda repo, ref: router["commit"]
+        cs.remote_image_digest = lambda ref: router["images"][0]["digest"]
+        self.assertEqual(cs.check_remote(router), [])
+
+    def test_signature_check_passes_the_pinned_digest_and_the_entry_signer_to_cosign(self):
+        calls = []
+        cs.cosign_verify = lambda image, signer: (calls.append((image, signer)) or (True, ""))
+        memory = entry_named(DOC, "memory")
+        self.assertEqual(cs.check_signatures(memory), [])
+        self.assertEqual([c[0] for c in calls],
+                         [f"{i['ref'].rsplit(':', 1)[0]}@{i['digest']}" for i in memory["images"]])
+        self.assertTrue(all(c[1] is memory["signer"] for c in calls))
+
+    def test_a_signature_that_does_not_verify_fails(self):
+        cs.cosign_verify = lambda image, signer: (False, "no matching signatures")
+        bad = cs.check_signatures(entry_named(DOC, "agentxdr"))
+        self.assertEqual(len(bad), 1, bad)
+        self.assertIn("no matching signatures", bad[0])
 
 
 if __name__ == "__main__":

@@ -11,12 +11,14 @@
   },
   "$defs": {
     "hex40": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "envName": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
     "contractId": {"type": "string", "pattern": "^[a-z0-9-]+/v[0-9]+$"},
+    "port": {"type": "integer", "minimum": 1024, "maximum": 65535},
     "service": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "kind", "title", "description", "repo", "ref", "commit", "version", "image",
-                   "install", "port", "health", "contracts", "off_switch"],
+      "required": ["name", "kind", "title", "description", "repo", "ref", "commit", "version", "images",
+                   "signer", "ports", "contracts"],
       "properties": {
         "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
         "kind": {"const": "service"},
@@ -26,19 +28,23 @@
         "ref": {"type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.-]+)?$"},
         "commit": {"$ref": "#/$defs/hex40"},
         "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.-]+)?$"},
-        "image": {
-          "type": "object", "additionalProperties": false, "required": ["ref", "digest", "cosign"],
-          "properties": {
-            "ref": {"type": "string", "pattern": "^ghcr\\.io/bulletproofsoftwareai/[a-z0-9._-]+:[0-9A-Za-z.+-]+$"},
-            "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-            "cosign": {
-              "type": "object", "additionalProperties": false,
-              "required": ["certificate_identity_regexp", "certificate_oidc_issuer"],
-              "properties": {
-                "certificate_identity_regexp": {"type": "string", "pattern": "^\\^https://github\\.com/BulletproofSoftwareAI/"},
-                "certificate_oidc_issuer": {"const": "https://token.actions.githubusercontent.com"}
-              }
+        "images": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["ref", "digest"],
+            "properties": {
+              "ref": {"type": "string", "pattern": "^ghcr\\.io/bulletproofsoftwareai/[a-z0-9._-]+:[0-9A-Za-z.+-]+$"},
+              "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
             }
+          }
+        },
+        "signer": {
+          "type": "object", "additionalProperties": false,
+          "required": ["certificate_identity_regexp", "certificate_oidc_issuer", "github_workflow_repository"],
+          "properties": {
+            "certificate_identity_regexp": {"type": "string", "pattern": "^\\^https://github\\\\?\\.com/BulletproofSoftwareAI/"},
+            "certificate_oidc_issuer": {"const": "https://token.actions.githubusercontent.com"},
+            "github_workflow_repository": {"type": "string", "pattern": "^BulletproofSoftwareAI/[A-Za-z0-9._-]+$"}
           }
         },
         "install": {
@@ -49,14 +55,18 @@
             "command": {"type": "string", "minLength": 1}
           }
         },
-        "port": {
-          "type": "object", "additionalProperties": false, "required": ["default", "env"],
-          "properties": {"default": {"type": "integer", "minimum": 1024, "maximum": 65535},
-                         "env": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}}
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["default", "env", "what"],
+            "properties": {"default": {"$ref": "#/$defs/port"}, "env": {"$ref": "#/$defs/envName"},
+                           "what": {"type": "string", "minLength": 1, "maxLength": 80}}
+          }
         },
         "health": {
-          "type": "object", "additionalProperties": false, "required": ["path", "contract"],
-          "properties": {"path": {"type": "string", "pattern": "^/"}, "contract": {"const": "health/v1"}}
+          "type": "object", "additionalProperties": false, "required": ["path", "port"],
+          "properties": {"path": {"type": "string", "pattern": "^/"}, "port": {"$ref": "#/$defs/port"},
+                         "contract": {"const": "health/v1"}}
         },
         "contracts": {
           "type": "object", "additionalProperties": false, "required": ["provides", "consumes"],
@@ -68,12 +78,13 @@
           "items": {
             "type": "object", "additionalProperties": false, "required": ["tool", "env"],
             "properties": {"tool": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
-                           "env": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}},
+                           "env": {"type": "array", "items": {"$ref": "#/$defs/envName"}},
                            "role": {"type": "string"}}
           }
         },
         "off_switch": {"type": "string", "minLength": 1}
-      }
+      },
+      "dependentRequired": {"install": ["off_switch"]}
     }
   }
 }

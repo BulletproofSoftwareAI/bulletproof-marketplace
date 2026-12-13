@@ -22,8 +22,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-conductor-dev",
-        "ref": "conductor-dev--v1.2.14",
-        "sha": "52e8d26a294b879746c057dae31e519eaefcb790"
+        "ref": "conductor-dev--v1.2.15",
+        "sha": "cb88b6d0e43329f7c4a70acd564119e6da432ffc"
       }
     },
     {
@@ -38,12 +38,12 @@
     },
     {
       "name": "governance",
-      "description": "Governance framework: approval gates, audit trail and opt-in guard hooks (destructive actions, credentials, change impact).",
+      "description": "Governance framework: approval gates, audit trail and guard hooks armed on install (destructive actions, secrets in output, credential writes, self-kill), each with its own off switch.",
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-governance-plugin",
-        "ref": "governance--v0.4.1",
-        "sha": "1dcc4452d0abcf11c31bf40a8c24efd2e3e81a91"
+        "ref": "governance--v0.5.0",
+        "sha": "4806b26ee708d6a6b9fcfb39515c27cd3203913f"
       }
     },
     {
@@ -73,8 +73,8 @@
         "source": "git-subdir",
         "url": "https://github.com/BulletproofSoftwareAI/bulletproof-compliance.git",
         "path": "plugin",
-        "ref": "v0.1.0",
-        "sha": "79ca2913b348937d37f5d393d500b28f3480f7e3"
+        "ref": "v0.1.1",
+        "sha": "5a8ab81550613a08962f08471810becdb8b97a7c"
       }
     }
   ]

@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-13: service catalog (catalog/v1 draft) and re-pin to the latest releases
+
+- **`catalog/services.json` lists every Bulletproof service**, each at its latest release: agentxdr
+  0.4.3, authz-broker 0.3.0, memory 3.0.0, event-router 1.2.0, metrics-engine 1.3.2, a2a-gateway
+  1.2.18, markdown-for-agents 1.1.7, runtime-security 2.0.11, agent-economics 1.1.8, docs-portal
+  0.2.11, compliance-server (bpcd) 0.1.1 and process-knowledge-mcp 1.0.8. It is the single source of
+  truth for service versions; installers derive theirs from it. Shape: `contracts/catalog-v1.md`
+  (draft) and `catalog/services.schema.json`.
+- **Entry shape changes from the first draft:** `image` becomes `images[]` (memory and
+  agent-economics publish several), `image.cosign` becomes `signer` and gains
+  `github_workflow_repository` (required: the shared release workflow signs every tool with one
+  identity, so the repository is what tells two tools' images apart), `port` becomes `ports[]`
+  (memory and agent-economics publish two; process-knowledge-mcp none), `health` gains `port` and
+  carries `contract: "health/v1"` only for a tool that serves it (agentxdr today), and `install` /
+  `off_switch` are present only for tools whose release ships an `install.sh` (agentxdr,
+  authz-broker). Contract ids follow the owners' names: `aab-principal/v1`, `memory-mcp/v1`.
+- **CI verifies every signature:** `scripts/check-services.py --remote --verify-signatures` checks
+  each tag's commit, each install.sh sha256 and each image digest against GitHub and ghcr.io, then
+  runs `cosign verify` on every pinned digest with the entry's signer.
+- **Plugin pins:** conductor-dev `1.2.15` (memory tool references tested against the memory MCP
+  manifest; no behaviour change), governance `0.5.0` (four guards armed on install, each with its own
+  off switch; the entry's description says so), bulletproof-compliance `v0.1.1` (`bp-audit`, the
+  per-build audit timeline). conductor-kernel stays at `0.2.13`, its latest release.
+- `PORTS.md`: authz-broker on 8440 (`AAB_PORT`) and AgentXDR on 8701 (`AGENTXDR_PORT`).
+
 ## 2026-12-11: bulletproof-compliance 0.1.0
 
 - bulletproof-compliance 0.1.0, its first stable release: the plugin installs the `bpc` client on

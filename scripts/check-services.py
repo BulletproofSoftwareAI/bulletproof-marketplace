@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check catalog/services.json (catalog/v1, DRAFT). Standard library only.
+"""Check catalog/services.json (catalog/v1). Standard library only.
 
 Offline checks: the shape catalog/services.schema.json describes (required fields, patterns),
 names unique across services and plugins, ref == "v" + version, every image tag equals the

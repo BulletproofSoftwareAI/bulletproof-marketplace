@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/BulletproofSoftwareAI/bulletproof-marketplace/catalog/services.schema.json",
-  "title": "Bulletproof catalog/v1: service entries (DRAFT)",
+  "title": "Bulletproof catalog/v1: service entries",
   "type": "object",
   "required": ["contract", "services"],
   "additionalProperties": false,

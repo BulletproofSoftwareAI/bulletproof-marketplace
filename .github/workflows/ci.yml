@@ -75,7 +75,7 @@ jobs:
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: v3.1.5
-      - name: Service entries (catalog/v1 DRAFT) pin the published tag commit, install.sh and image digests, and each digest verifies for its signer (scripts/check-services.py)
+      - name: Service entries (catalog/v1) pin the published tag commit, install.sh and image digests, and each digest verifies for its signer (scripts/check-services.py)
         run: python scripts/check-services.py --remote --verify-signatures
       - name: Unit tests (hermetic; throwaway git repositories, no network)
         run: python -m unittest discover -s tests

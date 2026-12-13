@@ -44,7 +44,7 @@ Claude Code plugins, so they are listed beside the plugin catalog, in
 [`catalog/services.json`](catalog/services.json): for each one, the release to install, the digest
 of every image it publishes and the signer to verify them with, its ports and how it reports its
 health. That file is the one place that says which release of each service is current; installers
-read their versions from it. Its shape is the `catalog/v1` draft
+read their versions from it. Its shape is the `catalog/v1` contract
 ([contracts/catalog-v1.md](contracts/catalog-v1.md)).
 
 ### Access

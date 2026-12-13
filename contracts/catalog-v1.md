@@ -1,9 +1,7 @@
-# catalog/v1 — DRAFT
+# catalog/v1
 
-> Status: **draft for review**, part of the standalone-tools reset. `catalog/services.json` is the
-> single source of truth for which release of each Bulletproof service to install (decided
-> 2026-12-13); the shape below may still change before it is marked final. Twelve service
-> entries, each pinned to the tool's latest release.
+> Status: **final** (2026-12-13). `catalog/services.json` is the single source of truth for which
+> release of each Bulletproof service to install. Changes follow "Versioning" below.
 
 The catalog lists every Bulletproof tool, what release to install, how to verify and install it,
 and which contracts it speaks, so an installer can offer any combination and a dashboard can find
@@ -97,3 +95,19 @@ at the same major version. Contract ids are `<name>/v<major>`: `events/v1`, `aab
    (and `PORTS.md` when a port changes).
 5. Installers derive their tool list's versions from this file. An installer that keeps its own
    copy (for offline use) carries it as a generated file with a check that it matches.
+
+## Versioning
+
+catalog/v1 is final: a reader written against this page keeps working for every catalog whose
+`contract` is `catalog/v1`.
+
+- **Allowed within v1:** new entries; new *optional* fields; new values of `contracts.provides` /
+  `consumes`; a field that was optional becoming present on more entries. Readers ignore fields
+  they do not know. `services.schema.json` describes what this repository publishes, so it gains
+  the new field in the same change.
+- **Needs catalog/v2:** removing or renaming a field, making an optional field required, changing
+  a field's type or meaning, or loosening a rule an installer relies on for safety (pinning by
+  digest, verifying `signer`, `github_workflow_repository` equal to `repo`). A v2 catalog is
+  published as a new file beside this one, and v1 stays served until its readers have moved.
+- **Consumers test their side.** An installer that reads this file keeps a copy of a published
+  `services.json` (by commit and sha256) as a test fixture and tests that it reads every entry.

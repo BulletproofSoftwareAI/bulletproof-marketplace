@@ -1,4 +1,4 @@
-"""catalog/v1 service entries (DRAFT): scripts/check-services.py. Hermetic, no network."""
+"""catalog/v1 service entries: scripts/check-services.py. Hermetic, no network."""
 
 import copy
 import importlib.util

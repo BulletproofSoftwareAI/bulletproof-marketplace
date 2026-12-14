@@ -1,7 +1,11 @@
-# health/v1 — DRAFT
+# health/v1
 
-> Status: **draft for review** (2026-12-11), part of the standalone-tools reset. Not yet
-> binding on any tool. First implementation: bulletproof-agentxdr (since v0.4.2; the catalog pins v0.4.4).
+> Status: **final** (2026-12-14), part of the standalone-tools reset. First drafted 2026-12-11.
+> Implemented and tested by bulletproof-agentxdr (since v0.4.2) and, on each repository's `main`
+> (unreleased as of 2026-12-14), event-router, metrics-engine, runtime-security,
+> markdown-for-agents, a2a-gateway, agent-economics, docs-portal and compliance (bpcd). The
+> catalog lists a service under `contracts.provides: health/v1` only once it pins a release that
+> serves it. Not yet implemented: memory.
 
 Every Bulletproof service answers one public health request in one shape, so a dashboard,
 an installer or a monitor can show any tool, or show it as not installed, without knowing
@@ -70,4 +74,19 @@ Readers ignore fields they do not know, so a tool may add its own top-level fiel
 A tool conforms when its own tests show: the shape above; 503 only when a required check
 is down; every optional dependency `off` when unconfigured and `degraded` (not `down`)
 when it fails; and no URL or secret in any `detail`. AgentXDR's are in
-`tests/test_health.py` (bulletproof-agentxdr v0.4.2).
+`tests/test_health.py` (bulletproof-agentxdr v0.4.2); the other services' are their
+`test_health_v1` tests (`tests/test_health_v1.py`, or
+`src/api/routes/__tests__/health-v1.test.ts` in agent-economics and
+`tests/server/test_health_v1.py` in compliance).
+
+## Versioning
+
+health/v1 is final: a reader written against this page keeps working for every answer whose
+`contract` is `health/v1`.
+
+- **Allowed within v1:** new checks; new top-level fields (readers ignore fields they do not
+  know, which is also how a service keeps its older health fields beside these); new values of
+  `detail`.
+- **Needs health/v2:** removing or renaming a field, a new value of `status` or
+  `checks[].status`, changing what HTTP status a `status` maps to, or letting a missing optional
+  dependency make a tool `down`.

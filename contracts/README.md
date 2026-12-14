@@ -2,11 +2,11 @@
 
 Bulletproof tools install and run on their own and meet only through small, versioned
 contracts. Each contract has one owner; every tool tests its own side. catalog/v1 is final
-(2026-12-13); health/v1 is still a draft.
+(2026-12-13); health/v1 is final (2026-12-14).
 
 | Contract | Owner | Status |
 | --- | --- | --- |
-| [`health/v1`](health-v1.md) | the dashboard | draft; implemented by bulletproof-agentxdr (since v0.4.2). Other services answer a health request in their own shape. |
+| [`health/v1`](health-v1.md) | the dashboard | **final** (2026-12-14); served by bulletproof-agentxdr (since v0.4.2) and, unreleased on `main`, by event-router, metrics-engine, runtime-security, markdown-for-agents, a2a-gateway, agent-economics, docs-portal and compliance. Not yet: memory. |
 | [`catalog/v1`](catalog-v1.md) | this catalog | **final** (2026-12-13); the source of truth for service versions, `catalog/services.json` (12 entries) |
 | `events/v1` | bulletproof-event-router | published in that repo (`contracts/events-v1.schema.json`, served at `GET /contracts/events/v1`); consumer tests in bulletproof-metrics-engine and conductor-kernel (the kernel's audit-event v1 schema must equal the copy events/v1 embeds) |
 | `aab-principal/v1` | bulletproof-authz-broker | published in that repo (`contracts/aab-principal-v1/`, test vectors); consumer tests in memory, a2a-gateway and agentxdr |

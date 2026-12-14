@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-14: conductor-dev 1.3.0 with conductor-kernel 0.2.14, and memory 3.0.2
+
+- **conductor-dev `1.3.0` and conductor-kernel `0.2.14` move together.** conductor-dev 1.3.0 declares
+  `conductor-kernel ^0.2.14` (its review budget runs the kernel's `scripts/review-budget.py`, first
+  shipped in 0.2.14), so with the kernel left at 0.2.13 Claude Code would keep conductor-dev disabled.
+  1.3.0 adds `/conduct new --prd`, unattended runs, capped review loops with time-boxed validations,
+  and the release-candidate gate. Pins: `conductor-kernel--v0.2.14` @ `810cd48`, `conductor-dev--v1.3.0`
+  @ `bc53ca9`.
+- **memory `3.0.2`** in `catalog/services.json` (was 3.0.0): the release now attaches
+  `bulletproof-memory-docker-compose.yml`, rendered with the release's own signed image digests, so an
+  upgrade runs the images of the release it names. Images: `bulletproof-memory-mcp-server:3.0.2` and
+  `bulletproof-memory-dashboard:3.0.2` with their published digests. `tests/test_check_services.py`'s
+  duplicate-image case follows the new tag.
+
 ## 2026-12-13: service catalog (catalog/v1, final) and re-pin to the latest releases
 
 - **`catalog/services.json` lists every Bulletproof service**, each at its latest release: agentxdr

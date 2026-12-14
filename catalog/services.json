@@ -115,17 +115,17 @@
       "title": "Memory",
       "description": "Tiered agent memory over MCP, with its own dashboard.",
       "repo": "BulletproofSoftwareAI/bulletproof-memory",
-      "ref": "v3.0.0",
-      "commit": "db109e70dcbd0abece1f56cab98a64eaa726eee9",
-      "version": "3.0.0",
+      "ref": "v3.0.2",
+      "commit": "4844b70ace86bdbe970f4fe3432390e8e32315b1",
+      "version": "3.0.2",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-memory-mcp-server:3.0.0",
-          "digest": "sha256:ab774e98ee9b2c26a2410e465d9a6af52d872e7d0db8400d163b2f55cb79abab"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-memory-mcp-server:3.0.2",
+          "digest": "sha256:f07674c05965f6b404d44d189f9e21795789c7b9ee38a9553efa4361ad8b473e"
         },
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-memory-dashboard:3.0.0",
-          "digest": "sha256:d79b5f45024471d14bcb4ef6c62886df89c0d58b5c381f90cefad9440c16745e"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-memory-dashboard:3.0.2",
+          "digest": "sha256:45e1c39793299cc6ff5664160b4effe5595f988586b700cb8610387f4d5145ec"
         }
       ],
       "signer": {

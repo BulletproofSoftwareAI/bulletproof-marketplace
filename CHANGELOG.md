@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-14: health/v1 is final
+
+- **`contracts/health-v1.md` is final**, with a Versioning section (what v1 allows, what needs
+  v2). Besides agentxdr, eight services now serve `GET /health` in this shape with conformance
+  tests, merged on each repository's `main` and not yet released: event-router, metrics-engine,
+  runtime-security, markdown-for-agents, a2a-gateway, agent-economics (which also gains the
+  `/health` path the catalog already names), docs-portal and compliance. memory does not yet.
+  `catalog/services.json` is unchanged: a service's health block gains `health/v1` when the
+  catalog pins a release that serves it.
+
 ## 2026-12-14: conductor-dev 1.3.1 with conductor-kernel 0.2.15
 
 - **conductor-dev `1.3.1` and conductor-kernel `0.2.15` move together** (conductor-dev 1.3.1 declares

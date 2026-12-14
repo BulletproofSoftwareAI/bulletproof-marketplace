@@ -23,7 +23,7 @@ BAD = [
     ("agentxdr", {"images__0__digest": "latest"}, "digest of"),
     ("agentxdr", {"images__0__ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentxdr:latest"}, "image ref"),
     ("agentxdr", {"images": []}, "at least one image"),
-    ("memory", {"images__1__ref": "ghcr.io/bulletproofsoftwareai/bulletproof-memory-mcp-server:3.0.0"}, "listed twice"),
+    ("memory", {"images__1__ref": "ghcr.io/bulletproofsoftwareai/bulletproof-memory-mcp-server:3.0.2"}, "listed twice"),
     ("agentxdr", {"signer__certificate_identity_regexp": "^https://github.com/evil/repo/"}, "signer identity"),
     ("agentxdr", {"signer__certificate_identity_regexp": "^https://github.com/BulletproofSoftwareAI/bulletproof-memory/"}, "signer identity"),
     ("event-router", {"signer__github_workflow_repository": "BulletproofSoftwareAI/bulletproof-memory"}, "github_workflow_repository"),

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-14: conductor-dev 1.3.1 with conductor-kernel 0.2.15
+
+- **conductor-dev `1.3.1` and conductor-kernel `0.2.15` move together** (conductor-dev 1.3.1 declares
+  `conductor-kernel ^0.2.15`). The review budget's finding identity is now stored as `id_digest` (was
+  `id_key`, which gitleaks' default `generic-api-key` rule flagged and the release-candidate gate then
+  refused); an optional Phase 6 that never ran no longer blocks the 5 -> 7 transition, while a Phase 6
+  that did run still enforces `post_deployment`; the release-candidate gate accepts the hook's new
+  `.conductor-cache/phase_entered_<N>` marker. Pins: `conductor-kernel--v0.2.15` @ `e0966d7`,
+  `conductor-dev--v1.3.1` @ `82c68f2`.
+
 ## 2026-12-14: conductor-dev 1.3.0 with conductor-kernel 0.2.14, and memory 3.0.2
 
 - **conductor-dev `1.3.0` and conductor-kernel `0.2.14` move together.** conductor-dev 1.3.0 declares

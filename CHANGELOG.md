@@ -13,6 +13,10 @@
   upgrade runs the images of the release it names. Images: `bulletproof-memory-mcp-server:3.0.2` and
   `bulletproof-memory-dashboard:3.0.2` with their published digests. `tests/test_check_services.py`'s
   duplicate-image case follows the new tag.
+- **agentxdr `0.4.4`** (was 0.4.3) and **authz-broker `0.3.1`** (was 0.3.0, a security release: its
+  `install.sh` checks the release image's signature) in `catalog/services.json`, each with the tag
+  commit, the release's image digest and its `install.sh` sha256 (equal to the release's `SHA256SUMS`).
+  Ports and health paths are unchanged. `contracts/health-v1.md` names the new agentxdr pin.
 
 ## 2026-12-13: service catalog (catalog/v1, final) and re-pin to the latest releases
 

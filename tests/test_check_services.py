@@ -44,6 +44,9 @@ BAD = [
     ("agentxdr", {"name": "event-router"}, "already used"),
     ("agentxdr", {"signer": None}, "missing signer"),
     ("agentxdr", {"surprise": 1}, "unknown fields"),
+    ("agentxdr", {"optional_links__0__tool": "no-such-tool"}, "is not a service or plugin in the catalog"),
+    ("authz-broker", {"optional_links__0__tool": "authz-broker"}, "names the entry itself"),
+    ("agentxdr", {"optional_links__1__tool": "authz-broker"}, "names a tool more than once"),
 ]
 
 
@@ -86,6 +89,18 @@ class CheckServicesTest(unittest.TestCase):
         doc = with_entry("agentxdr", {"install": None, "off_switch": None, "health": None,
                                       "contracts__provides": []})
         self.assertEqual(cs.check(doc, PLUGINS, PORTS), [])
+
+    def test_an_optional_link_may_name_a_plugin(self):
+        """Install names are unique across services and plugins, so a link may name either."""
+        plugin = sorted(PLUGINS)[0]
+        self.assertEqual(cs.check(with_entry("agentxdr", {"optional_links__1__tool": plugin}), PLUGINS, PORTS), [])
+
+    def test_every_optional_link_in_the_catalog_names_a_catalog_tool(self):
+        names = {e["name"] for e in DOC["services"]} | PLUGINS
+        for e in DOC["services"]:
+            for link in e.get("optional_links", []):
+                with self.subTest(entry=e["name"], tool=link["tool"]):
+                    self.assertIn(link["tool"], names)
 
     def test_the_shared_identity_is_only_accepted_with_the_repository_pinned(self):
         entry = entry_named(DOC, "event-router")

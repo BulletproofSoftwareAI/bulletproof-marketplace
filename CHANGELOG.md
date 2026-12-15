@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15: authz-broker lists its AgentXDR link
+
+- **`authz-broker` gains `optional_links`** for AgentXDR (`AAB_AGENTXDR_URL`, `AAB_AGENTXDR_TOKEN`).
+  The pinned 0.3.1 already takes these settings in its `compose.yaml` and calls AgentXDR's
+  `POST /v1/check` when they are set; the catalog now says so. `AAB_AGENTXDR_TIMEOUT_S` is a tuning
+  setting with a default, not wiring, so it is not listed, as for the other entries. (#28)
+
 ## 2026-12-14: health/v1 is final
 
 - **`contracts/health-v1.md` is final**, with a Versioning section (what v1 allows, what needs

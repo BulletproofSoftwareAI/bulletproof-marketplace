@@ -107,6 +107,15 @@
         ],
         "consumes": []
       },
+      "optional_links": [
+        {
+          "tool": "agentxdr",
+          "env": [
+            "AAB_AGENTXDR_URL",
+            "AAB_AGENTXDR_TOKEN"
+          ]
+        }
+      ],
       "off_switch": "docker compose -f ~/authz-broker/compose.yaml down"
     },
     {

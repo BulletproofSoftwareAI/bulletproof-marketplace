@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-15: optional links must name a catalog tool
+
+- **`scripts/check-services.py` checks every `optional_links` tool.** Each must be the install name
+  of another service or a plugin in the catalog, and named once per entry. Before, a misspelt or
+  removed tool name passed (`"tool": "no-such-tool"` printed `ok`). `contracts/catalog-v1.md` states
+  the rule; `tests/test_check_services.py` covers an unknown tool, a link to the entry itself, a tool
+  named twice and a link to a plugin.
+
 ## 2026-12-15: authz-broker lists its AgentXDR link
 
 - **`authz-broker` gains `optional_links`** for AgentXDR (`AAB_AGENTXDR_URL`, `AAB_AGENTXDR_TOKEN`).

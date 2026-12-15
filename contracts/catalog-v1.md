@@ -65,7 +65,7 @@ A name is unique across both files.
 | `ports[]` | yes | Every host port the tool publishes by default (matches `PORTS.md`), the variable that moves it, and what listens. Empty for a stdio-only tool. |
 | `health` | no | Where the tool answers a health request: path and which of its ports. `contract: "health/v1"` only when it serves `health/v1`. |
 | `contracts.provides` / `consumes` | yes | Contract ids with versions. A contract is listed only when the tool's own tests at the pinned tag exercise it. |
-| `optional_links` | no | Other tools it can use, and the settings that wire each one. None is required. |
+| `optional_links` | no | Other tools it can use, and the settings that wire each one. None is required. Each `tool` is the install name of another service or plugin in the catalog, named once. |
 | `off_switch` | with `install` | The one command that stops what `install` started. |
 
 ### Why `signer` names the repository

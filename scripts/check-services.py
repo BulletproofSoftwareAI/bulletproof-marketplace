@@ -4,8 +4,9 @@
 Offline checks: the shape catalog/services.schema.json describes (required fields, patterns),
 names unique across services and plugins, ref == "v" + version, every image tag equals the
 version, the signer names the tool's own repository, the install script (when there is one) is
-that release's, every port is in PORTS.md with its variable, and health/v1 is claimed in
-`health.contract` exactly when `contracts.provides` lists it. With --remote (run only when the
+that release's, every port is in PORTS.md with its variable, health/v1 is claimed in
+`health.contract` exactly when `contracts.provides` lists it, and every `optional_links` tool is
+another service or a plugin in the catalog, each named once. With --remote (run only when the
 offline checks pass), also check every pin against what is published: the pinned commit is the
 tag's peeled commit (`git ls-remote`), the pinned sha256 is that of the release's install.sh, and
 each pinned digest is what ghcr.io serves for the image tag (read anonymously, so the package must
@@ -56,6 +57,7 @@ def check(services_doc: dict, plugin_names: set[str], ports_md: str) -> list[str
     if services_doc.get("contract") != "catalog/v1":
         bad.append("services.json: contract is not catalog/v1")
     seen: set[str] = set()
+    links: list[tuple[str, list]] = []
     for e in services_doc.get("services", []):
         name = e.get("name", "?")
         missing = [k for k in REQUIRED if k not in e]
@@ -129,6 +131,17 @@ def check(services_doc: dict, plugin_names: set[str], ports_md: str) -> list[str
         claims = (health or {}).get("contract") == "health/v1"
         if claims != ("health/v1" in e["contracts"].get("provides", [])):
             bad.append(f"{name}: health.contract and contracts.provides disagree about health/v1")
+        links.append((name, e.get("optional_links") or []))
+    # A link names another tool by its install name, so it is checked once every name is known.
+    for name, entry_links in links:
+        tools = [str(link.get("tool", "")) if isinstance(link, dict) else "" for link in entry_links]
+        for tool in tools:
+            if tool == name:
+                bad.append(f"{name}: optional_links names the entry itself")
+            elif tool not in seen and tool not in plugin_names:
+                bad.append(f"{name}: optional_links names {tool!r}, which is not a service or plugin in the catalog")
+        if len(set(tools)) != len(tools):
+            bad.append(f"{name}: optional_links names a tool more than once")
     return bad
 
 

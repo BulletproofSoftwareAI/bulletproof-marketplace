@@ -62,8 +62,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-validation-gate",
-        "ref": "validation-gate--v0.4.0",
-        "sha": "0f2bee362cb0fa7335fbd870ae119934ed64ee43"
+        "ref": "validation-gate--v0.5.0",
+        "sha": "934dec175fae10d7de80e7285d4adfecdf8655d8"
       }
     },
     {

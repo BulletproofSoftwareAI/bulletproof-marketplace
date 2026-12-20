@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-20: conductor-dev 1.3.2 and authz-broker 0.5.0
+
+- **conductor-dev `1.3.2`** (patch; still `conductor-kernel ^0.2.15`, so the kernel pin stays at
+  0.2.15): release candidate gate fixes (Code Hardener scan of the candidate commit, ancestor
+  package-manager config per manager, a private checkout when `/tmp` is not safe, Yarn 1
+  `--modules-folder`) and the interactive hardening loop reusing its Code Hardener project.
+  Pin: `conductor-dev--v1.3.2` @ `358f588`.
+- **authz-broker `0.5.0`** in `catalog/services.json`: tag `v0.5.0` @ `5ef4282`, image
+  `ghcr.io/bulletproofsoftwareai/bulletproof-authz-broker:0.5.0` @ `sha256:13ba98d9924c...`,
+  `install.sh` sha256 from the release's `SHA256SUMS`. Ports, health, contracts and the AgentXDR
+  link are unchanged. 0.5.0 refuses some requests 0.4.0 accepted (console origins, operator
+  step-up, tokens-file checks); read its CHANGELOG before upgrading.
+
 ## 2026-12-15: optional links must name a catalog tool
 
 - **`scripts/check-services.py` checks every `optional_links` tool.** Each must be the install name

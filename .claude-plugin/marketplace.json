@@ -22,8 +22,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-conductor-dev",
-        "ref": "conductor-dev--v1.3.1",
-        "sha": "82c68f237e69ddf31c6ba9c69b468090840a5189"
+        "ref": "conductor-dev--v1.3.2",
+        "sha": "358f5887857c1baf49065fdce4c1ab3644c7dfbd"
       }
     },
     {

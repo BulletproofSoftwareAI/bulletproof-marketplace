@@ -38,7 +38,7 @@ BAD = [
     ("agentxdr", {"health__port": 9999}, "health port"),
     ("agentxdr", {"health__path": "health"}, "health path"),
     ("agentxdr", {"contracts__provides": ["events/v1"]}, "disagree about health/v1"),
-    ("event-router", {"contracts__provides": ["events/v1", "health/v1"]}, "disagree about health/v1"),
+    ("memory", {"contracts__provides": ["memory-mcp/v1", "health/v1"]}, "disagree about health/v1"),
     ("event-router", {"contracts__consumes": ["events"]}, "must be unique"),
     ("agentxdr", {"name": "governance"}, "already used"),
     ("agentxdr", {"name": "event-router"}, "already used"),

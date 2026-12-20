@@ -1,9 +1,10 @@
 # health/v1
 
 > Status: **final** (2026-12-14), part of the standalone-tools reset. First drafted 2026-12-11.
-> Implemented and tested by bulletproof-agentxdr (since v0.4.2) and, on each repository's `main`
-> (unreleased as of 2026-12-14), event-router, metrics-engine, runtime-security,
-> markdown-for-agents, a2a-gateway, agent-economics, docs-portal and compliance (bpcd). The
+> Implemented and tested by bulletproof-agentxdr (since v0.4.2), event-router (v1.3.0),
+> metrics-engine (v1.4.0), runtime-security (v2.1.0), markdown-for-agents (v1.2.0), a2a-gateway
+> (v1.3.0) and compliance (bpcd, v0.2.0), all released 2026-12-20, and, on each repository's
+> `main` (unreleased as of 2026-12-20), agent-economics and docs-portal. The
 > catalog lists a service under `contracts.provides: health/v1` only once it pins a release that
 > serves it. Not yet implemented: memory.
 

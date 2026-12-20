@@ -90,3 +90,11 @@ health/v1 is final: a reader written against this page keeps working for every a
 - **Needs health/v2:** removing or renaming a field, a new value of `status` or
   `checks[].status`, changing what HTTP status a `status` maps to, or letting a missing optional
   dependency make a tool `down`.
+
+**Adopting v1 is not a v1 change.** `ok`, `degraded` and `down` (HTTP 200, 200 and 503) are
+health/v1's own values, defined since its first version. A service whose older `/health` answered
+one fixed value (`"ok"`, or a2a-gateway's `"healthy"` up to 1.2.18) and now answers health/v1 is
+adopting v1, so it needs no v2 and may ship it as a minor version. Its `status` can now be
+`degraded` or `down`, though, so a reader that compared the older field must treat only `ok` as
+healthy and `degraded`, `down` or HTTP 503 as not; the bulletproofsoftware installer's per-service
+checks do (bulletproofsoftware#186).

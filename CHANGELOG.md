@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-20: adopting health/v1 needs no v2
+
+- **`contracts/health-v1.md` says how a service adopts v1.** `ok`, `degraded` and `down` (HTTP
+  200, 200, 503) are health/v1's own values, so a service whose older `/health` answered one
+  fixed value (`"ok"`, or a2a-gateway's `"healthy"`) moves to health/v1 within v1 and may release
+  it as a minor version. Readers of the older field treat only `ok` as healthy; the
+  bulletproofsoftware installer's per-service checks were changed to do so first (bulletproofsoftware#186).
+  The 2026-12-20 entry below gains the AgentXDR token note for authz-broker 0.5.0.
+
 ## 2026-12-20: conductor-dev 1.3.2 and authz-broker 0.5.0
 
 - **conductor-dev `1.3.2`** (patch; still `conductor-kernel ^0.2.15`, so the kernel pin stays at
@@ -11,7 +20,10 @@
   `ghcr.io/bulletproofsoftwareai/bulletproof-authz-broker:0.5.0` @ `sha256:13ba98d9924c...`,
   `install.sh` sha256 from the release's `SHA256SUMS`. Ports, health, contracts and the AgentXDR
   link are unchanged. 0.5.0 refuses some requests 0.4.0 accepted (console origins, operator
-  step-up, tokens-file checks); read its CHANGELOG before upgrading.
+  step-up, tokens-file checks); read its CHANGELOG before upgrading. An AgentXDR contain token
+  that holds the `operator` role must be re-minted as a `responder`-only token: 0.5.0 asks an
+  operator for a step-up on unfreeze and release, which a machine caller cannot give. (The
+  bulletproofsoftware installer already mints it with `--roles responder`.)
 
 ## 2026-12-15: optional links must name a catalog tool
 

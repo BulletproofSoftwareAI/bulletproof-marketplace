@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-20: health/v1 minor releases and compliance 0.2.0
+
+- **Five services re-pinned to their health/v1 minor releases** in `catalog/services.json`, each
+  now with `health.contract: health/v1` and `health/v1` in `contracts.provides` (each tool's
+  tests at the tag exercise it): event-router `v1.3.0` @ `48202d3`, metrics-engine `v1.4.0` @
+  `d3d963a`, a2a-gateway `v1.3.0` @ `a3698bc`, runtime-security `v2.1.0` @ `ae6be88`,
+  markdown-for-agents `v1.2.0` @ `6b74d2f`. Each image digest is the one in the release's
+  `image-digest.txt`, signed by tool-release. Their `/health` `status` is now `ok`, `degraded` or
+  `down` (503); a2a-gateway's was `"healthy"`. The bulletproofsoftware installer's checks accept
+  both (bulletproofsoftware#186).
+- **compliance `0.2.0`** (minor, additive: `GET /health` in health/v1 shape and `bpc dossier`;
+  `/healthz` and `/readyz` answer as before): the `bulletproof-compliance` plugin pin moves to
+  `v0.2.0` @ `160922f`, and `compliance-server` to the same tag with image
+  `bulletproof-compliance:0.2.0`. Its catalog health entry moves from `/healthz` to the health/v1
+  `/health` on the same port, 8740.
+
 ## 2026-12-20: adopting health/v1 needs no v2
 
 - **`contracts/health-v1.md` says how a service adopts v1.** `ok`, `degraded` and `down` (HTTP

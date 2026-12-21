@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-21: a2a-gateway 1.4.0
+
+- **a2a-gateway `v1.4.0`** @ `41a1608` (minor: one new route, `POST /api/v1/web/read`, which reads a
+  page through the authz broker's web adapter and markdown-for-agents, and one new dependency,
+  bulletproof-authz-broker 0.5.0; existing routes and settings are unchanged). The image digest is
+  the one in the release's `image-digest.txt`, signed by tool-release. The entry's ports, health
+  and contracts are unchanged. Its links are not extended yet: besides `AAB_URL` and
+  `AAB_PEP_TOKEN` (the authz-broker link), the new route needs `AAB_NODE_ID` and
+  `AAB_WEB_CONVERTER_URL` (a markdown-for-agents URL), which no link in this entry sets.
+
 ## 2026-12-20: health/v1 minor releases and compliance 0.2.0
 
 - **Five services re-pinned to their health/v1 minor releases** in `catalog/services.json`, each

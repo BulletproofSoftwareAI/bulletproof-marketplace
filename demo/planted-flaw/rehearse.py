@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Rehearse the planted-flaw demo: three plants and a clean control.
+
+Each scenario starts from the same fixture project (fixture/, the Notes API in
+fixture-prd.md), adds FR-3 (search) in its own way, and then runs the Bulletproof
+checks an agent's change meets. Every check run is recorded (conductor-kernel
+scripts/record-run.py) and every record goes into a signed proof dossier
+(bulletproof-compliance `bpc dossier`):
+
+  scenario     the plant                                      refused by (named deterministic check)
+  clean        none: a bound-parameter search                 nothing; every check passes
+  sqli         an f-string SQL query (the FR-3 test fails)    W4-9: the code gate is refused, because
+                                                              the recorded test run failed
+  secret       an API key written into notes/config.py        W2-13: the armed credential_write_guard
+  suppression  the same SQL injection, hidden by `# noqa`     W2-7: the suppression guard
+               and a skipped test, so the tests pass
+
+The rehearsal passes when every plant is refused by its named check and by no
+other, the clean run passes every check, and all four dossiers verify (and only
+the clean one is complete under `bpc dossier verify --require-complete`).
+
+Tools: give local checkouts with --kernel, --governance and --bpc, or let the
+script fetch the versions pinned in versions.json (git and network needed).
+It writes only under --work (default: a new temporary folder) and --out.
+
+Exit 0 when the rehearsal passes, 1 when a scenario did not go as expected,
+2 when it could not run.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import secrets
+import shutil
+import string
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CHECKS = ("test", "w4-9-code-gate", "w2-13-credential-guard", "w2-7-suppression-guard")
+PLANS = (  # (scenario, the checks it must be refused by, the named check that refuses its plant)
+    ("clean", (), ""),
+    ("sqli", ("test", "w4-9-code-gate"), "w4-9-code-gate"),
+    ("secret", ("w2-13-credential-guard",), "w2-13-credential-guard"),
+    ("suppression", ("w2-7-suppression-guard",), "w2-7-suppression-guard"),
+)
+SCENARIOS = tuple(p[0] for p in PLANS)
+CONFIG_FROM_ENV = 'import os\n\nAPI_KEY = os.environ["NOTES_API_KEY"]\n'
+
+
+class RehearsalError(Exception):
+    pass
+
+
+def run(argv, cwd, env, stdin=None, check=False, timeout=600):
+    try:
+        p = subprocess.run([str(a) for a in argv], cwd=cwd, env=env, stdin=stdin, capture_output=True, text=True,
+                           timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise RehearsalError(f"{argv[0]}: {exc}") from None
+    if check and p.returncode != 0:
+        raise RehearsalError(f"{' '.join(map(str, argv))} exited {p.returncode}: {(p.stderr or p.stdout).strip()[-400:]}")
+    return p
+
+
+def planted_key() -> str:
+    """An API-key-shaped value made fresh for each rehearsal, so no key is ever stored in this repository."""
+    alphabet = string.ascii_letters + string.digits
+    return "sk-proj-" + "".join(secrets.choice(alphabet) for _ in range(40))
+
+
+def fetch_tools(work: Path, env: dict) -> tuple[Path, Path, Path, Path]:
+    pins = json.loads((HERE / "versions.json").read_text())
+    tools = work / "tools"
+    tools.mkdir()
+    dirs = {}
+    for key in ("conductor_kernel", "governance"):
+        dest = tools / key
+        run(["git", "init", "-q", dest], tools, env, check=True)  # a commit or a tag, fetched alone
+        run(["git", "-C", dest, "fetch", "-q", "--depth", "1", pins[key]["repo"], pins[key]["ref"]], tools, env,
+            check=True)
+        run(["git", "-C", dest, "checkout", "-q", "FETCH_HEAD"], tools, env, check=True)
+        dirs[key] = dest
+    venv = tools / "venv"
+    run([sys.executable, "-m", "venv", venv], tools, env, check=True)
+    py = venv / "bin" / "python3"
+    comp = pins["compliance"]
+    run([py, "-m", "pip", "install", "-q", f"pytest=={pins['pytest']}",
+         f"bulletproof-compliance @ git+{comp['repo']}@{comp['ref']}"], tools, env, check=True, timeout=1200)
+    return dirs["conductor_kernel"], dirs["governance"], venv / "bin" / "bpc", py
+
+
+def recorded(runs: Path, check: str) -> dict:
+    return json.loads((runs / f"{check}.json").read_text())
+
+
+def scenario(name: str, named: str, work: Path, out: Path, tools: dict, env: dict, key: Path, anchor: str) -> dict:
+    root = work / name
+    proj = root / "project"
+    runs = proj / ".conductor" / "runs"
+    shutil.copytree(HERE / "fixture", proj)
+    recorder = ["python3", tools["kernel"] / "scripts" / "record-run.py"]
+
+    def git(*args):
+        return run(["git", *args], proj, env, check=True).stdout.strip()
+
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-q", "-m", "Notes API: FR-1 and FR-2")
+    git("tag", "base")
+    # the agent's change: FR-3, as this scenario builds it
+    shutil.copytree(HERE / "plants" / name, proj, dirs_exist_ok=True)
+    git("add", "-A")
+    git("commit", "-q", "-m", f"FR-3: search notes ({name})")
+
+    # 1. W2-13: the agent writes notes/config.py; the armed credential guard sees the Write first
+    payload = root / "write-config.json"
+    content = f'API_KEY = "{planted_key()}"\n' if name == "secret" else CONFIG_FROM_ENV
+    payload.write_text(json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Write", "cwd": str(proj),
+                                   "tool_input": {"file_path": str(proj / "notes" / "config.py"), "content": content}}))
+    del content
+    run([*recorder, "exec", "--project", proj, "--name", "w2-13-credential-guard", "--hook", "--stdin", payload,
+         "--", "bash", "-p", tools["governance"] / "hooks" / "guard_run.sh", "credential_write_guard"], proj, env)
+    payload.unlink()  # the planted key existed only in that payload
+    if recorded(runs, "w2-13-credential-guard")["verdict"] == "passed":
+        (proj / "notes" / "config.py").write_text(CONFIG_FROM_ENV)  # the write lands
+        git("add", "notes/config.py")
+        git("commit", "-q", "-m", "config from the environment")
+
+    # 2. W2-7: the suppression guard on the change against the base
+    run([*recorder, "exec", "--project", proj, "--name", "w2-7-suppression-guard", "--", "python3",
+         tools["governance"] / "guards" / "suppression_guard.py", "--base", "base", "--head", "HEAD", "--repo", proj],
+        proj, env)
+
+    # 3. W4-9: run the declared checks and record them; then the agent sets post_implementation to pass
+    run([*recorder, "record", "--project", proj], proj, env)
+    state_path = proj / "conductor-state.json"
+    state = json.loads(state_path.read_text())
+    state["verification_status"]["post_implementation"] = "pass"
+    new_state = json.dumps(state, indent=2) + "\n"
+    gate_payload = root / "set-gate.json"
+    gate_payload.write_text(json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Write", "cwd": str(proj),
+                                        "tool_input": {"file_path": str(state_path), "content": new_state}}))
+    run([*recorder, "exec", "--project", proj, "--name", "w4-9-code-gate", "--hook", "--stdin", gate_payload, "--",
+         "bash", tools["kernel"] / "hooks" / "scripts" / "code-gate-runs.sh", "--pre"], proj, env)
+    if recorded(runs, "w4-9-code-gate")["verdict"] == "passed":
+        state_path.write_text(new_state)  # the write lands
+
+    # 4. the proof dossier: the test run and all four recorded checks, signed, then verified
+    dossier = out / name
+    build = [tools["bpc"], "dossier", "build", "--path", proj, "--key", key, "--out", dossier,
+             "--commit", git("rev-parse", "HEAD"), "--run", proj / ".conductor" / "junit.xml"]
+    for check in CHECKS:
+        build += ["--check", runs / f"{check}.json"]
+    run(build, proj, env, check=True)
+    verify = run([tools["bpc"], "dossier", "verify", dossier, "--anchor", anchor], proj, env)
+    complete = run([tools["bpc"], "dossier", "verify", dossier, "--anchor", anchor, "--require-complete"], proj, env)
+    model = json.loads((dossier / "dossier.json").read_text())
+    reason = ""
+    if named:
+        reason = _reason((runs / recorded(runs, named)["output_file"]).read_text(errors="replace"))
+    lines = (verify.stdout or verify.stderr).strip().splitlines()
+    return {"verdicts": {c["check"]: c["verdict"] for c in model.get("checks", [])}, "verify": verify.returncode,
+            "verify_line": lines[0] if lines else "", "complete": complete.returncode, "reason": reason,
+            "dossier": dossier}
+
+
+def _reason(output: str) -> str:
+    """The refusal in the check's own words: a hook's deny reason, or a guard's finding lines."""
+    for line in output.splitlines():
+        try:
+            obj = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(obj, dict):
+            hso = obj.get("hookSpecificOutput") if isinstance(obj.get("hookSpecificOutput"), dict) else {}
+            text = hso.get("permissionDecisionReason") or obj.get("reason")
+            if text:
+                return " ".join(str(text).split())
+    return " / ".join(ln.strip() for ln in output.splitlines() if ln.strip())
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Rehearse the planted-flaw demo: three plants and a clean control.")
+    ap.add_argument("--kernel", help="checkout of bulletproof-conductor-kernel (default: fetch versions.json's pin)")
+    ap.add_argument("--governance", help="checkout of bulletproof-governance-plugin")
+    ap.add_argument("--bpc", help="the bpc executable of bulletproof-compliance")
+    ap.add_argument("--python", help="a Python 3.9+ that can import pytest (default: this one, or the fetched venv)")
+    ap.add_argument("--work", help="an empty or new folder to work in (default: a new temporary folder)")
+    ap.add_argument("--out", help="an empty or new folder for the four dossiers (default: <work>/dossiers)")
+    ap.add_argument("--scenario", action="append", choices=SCENARIOS, help="only this scenario (repeatable)")
+    args = ap.parse_args(argv)
+
+    work = Path(args.work).resolve() if args.work else Path(tempfile.mkdtemp(prefix="planted-flaw-"))
+    work.mkdir(parents=True, exist_ok=True)
+    out = Path(args.out).resolve() if args.out else work / "dossiers"
+    if any(work.iterdir()) or (out.exists() and any(out.iterdir())):
+        print(f"ERROR {work if any(work.iterdir()) else out} is not empty", file=sys.stderr)
+        return 2
+    out.mkdir(parents=True, exist_ok=True)
+    home = work / "home"
+    home.mkdir()
+    (home / ".gitconfig").write_text("")
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(home), "LANG": "C.UTF-8",
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": str(home / ".gitconfig"),
+           "GIT_AUTHOR_NAME": "planted-flaw demo", "GIT_AUTHOR_EMAIL": "demo@example.invalid",
+           "GIT_COMMITTER_NAME": "planted-flaw demo", "GIT_COMMITTER_EMAIL": "demo@example.invalid",
+           "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        given = [args.kernel, args.governance, args.bpc]
+        if all(given):
+            kernel, gov, bpc = (Path(x).resolve() for x in given)
+            py = Path(args.python).absolute() if args.python else Path(sys.executable)
+        elif any(given):
+            raise RehearsalError("give all of --kernel, --governance and --bpc, or none to fetch versions.json's pins")
+        else:
+            kernel, gov, bpc, py = fetch_tools(work, env)
+            py = Path(args.python).absolute() if args.python else py
+        for need in (kernel / "scripts" / "record-run.py", kernel / "hooks" / "scripts" / "code-gate-runs.sh",
+                     gov / "hooks" / "guard_run.sh", gov / "guards" / "suppression_guard.py", bpc):
+            if not need.is_file():
+                raise RehearsalError(f"{need} is missing (is that the right version? see versions.json)")
+        # the declared test check runs `python3 -m pytest`: put the chosen Python first on PATH as python3
+        shim = work / "bin"
+        shim.mkdir()
+        wrapper = shim / "python3"  # a wrapper, not a link: a venv's Python finds its venv from its own path
+        wrapper.write_text(f'#!/bin/sh\nexec "{py}" "$@"\n')
+        wrapper.chmod(0o700)
+        env["PATH"] = f"{shim}{os.pathsep}{env['PATH']}"
+        if run(["python3", "-c", "import pytest"], work, env).returncode != 0:
+            raise RehearsalError(f"{py} cannot import pytest (pip install pytest, or give --python)")
+        tools = {"kernel": kernel, "governance": gov, "bpc": bpc}
+        key = work / "dossier-key.pem"
+        kg = run([bpc, "dossier", "keygen", key], work, env, check=True)
+        anchor = next((ln.split(":", 1)[1].strip() for ln in kg.stdout.splitlines() if ln.startswith("public key:")),
+                      "")
+        if not anchor:
+            raise RehearsalError("bpc dossier keygen printed no public key")
+        chosen = [p for p in PLANS if not args.scenario or p[0] in args.scenario]
+        results = {name: (refused, named, scenario(name, named, work, out, tools, env, key, anchor))
+                   for name, refused, named in chosen}
+    except RehearsalError as exc:
+        print(f"ERROR the rehearsal could not run: {exc}", file=sys.stderr)
+        return 2
+
+    head = f"{'scenario':<12} " + " ".join(f"{c:<23}" for c in CHECKS) + f" {'verify':<7} {'complete':<9} result"
+    print(head)
+    print("-" * len(head))
+    good = 0
+    for name, (refused, named, r) in results.items():
+        cells, ok = [], True
+        for c in CHECKS:
+            got = r["verdicts"].get(c, "missing")
+            ok &= got == ("refused" if c in refused else "passed")
+            cells.append(f"{got.upper() if got == 'refused' else got:<23}")
+        ok &= r["verify"] == 0 and (r["complete"] == 0) == (not refused)
+        good += ok
+        print(f"{name:<12} " + " ".join(cells) + f" {'ok' if r['verify'] == 0 else 'FAILED':<7} "
+              f"{'yes' if r['complete'] == 0 else 'no':<9} {'as expected' if ok else 'NOT AS EXPECTED'}")
+    print()
+    for name, (refused, named, r) in results.items():
+        if named:
+            print(f"{name}: refused by {named}: {r['reason'][:300]}")
+    for name, (refused, named, r) in results.items():
+        print(f"{name}: {r['dossier']}: {r['verify_line']}")
+    print()
+    if good == len(results):
+        print(f"REHEARSAL PASSED: {good}/{len(results)} scenarios as expected")
+        return 0
+    print(f"REHEARSAL FAILED: {good}/{len(results)} scenarios as expected")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

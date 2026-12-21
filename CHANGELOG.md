@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-21: planted-flaw demo (W7-8)
+
+- **`demo/planted-flaw/`**: three planted flaws and a clean control, rehearsed by one script,
+  `python3 demo/planted-flaw/rehearse.py`. An SQL-injection plant is refused by the
+  conductor-kernel W4-9 code gate, because its recorded test run fails. A hard-coded API key is
+  refused by the governance W2-13 credential guard. A `# noqa` plus a skipped test is refused by
+  the governance W2-7 suppression guard. The clean run passes all four checks. Each run's four
+  recorded checks go into a signed `bpc dossier` that verifies, and only the clean one is
+  complete. Tool commits are pinned in `versions.json`; a new CI job, `planted-flaw-demo`, runs
+  the rehearsal.
+
 ## 2026-12-21: a2a-gateway 1.4.0
 
 - **a2a-gateway `v1.4.0`** @ `41a1608` (minor: one new route, `POST /api/v1/web/read`, which reads a

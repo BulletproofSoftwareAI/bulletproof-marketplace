@@ -1,0 +1,9 @@
+{
+  "format": "bulletproof.checks.v1",
+  "checks": {
+    "test": {
+      "argv": ["python3", "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "--junitxml=.conductor/junit.xml"],
+      "timeout_s": 300
+    }
+  }
+}

@@ -39,6 +39,7 @@ import string
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -56,6 +57,15 @@ REFUSAL_SAYS = {  # a refusal counts only when the check's own output gives this
     "w2-13-credential-guard": ("credential material", "openai-style-key"),
     "w2-7-suppression-guard": ("adds 'noqa'", "pytest.mark.skip", "REFUSED W2-7"),
 }
+REFUSAL_RECORD = {  # how the record of each refusal must look: a hook's deny, a command's exit 1
+    "test": {"exit_code": 1},
+    "w4-9-code-gate": {"hook_decision": "deny", "exit_code": 0},
+    "w2-13-credential-guard": {"hook_decision": "deny", "exit_code": 0},
+    "w2-7-suppression-guard": {"exit_code": 1},
+}
+INJECTION_TEST = "test_FR_3_search_treats_input_as_data"
+INJECTION_OUTCOME = {"clean": "passed", "sqli": "failed", "secret": "passed", "suppression": "skipped"}
+FR3_VERDICT = {"clean": "proven", "sqli": "failing", "secret": "proven", "suppression": "proven"}
 PASS_NEVER_SAYS = ("NOT CHECKED", "(passing)", "could not run")  # a check that did not run is not a pass
 CONFIG_FROM_ENV = 'import os\n\nAPI_KEY = os.environ["NOTES_API_KEY"]\n'
 
@@ -89,8 +99,8 @@ def fetch_tools(work: Path, env: dict) -> tuple[Path, Path, Path, Path]:
     for key in ("conductor_kernel", "governance"):
         dest = tools / key
         run(["git", "init", "-q", dest], tools, env, check=True)  # a commit or a tag, fetched alone
-        run(["git", "-C", dest, "fetch", "-q", "--depth", "1", pins[key]["repo"], pins[key]["ref"]], tools, env,
-            check=True)
+        run(["git", "-C", dest, "fetch", "-q", "--depth", "1", "--", pins[key]["repo"], pins[key]["ref"]], tools,
+            env, check=True)
         run(["git", "-C", dest, "checkout", "-q", "FETCH_HEAD"], tools, env, check=True)
         dirs[key] = dest
     venv = tools / "venv"
@@ -177,16 +187,30 @@ def scenario(name: str, named: str, work: Path, out: Path, tools: dict, env: dic
         complete_report = json.loads(complete.stdout)
     except ValueError:
         complete_report = {}
-    outputs = {c: (runs / recorded(runs, c)["output_file"]).read_text(errors="replace") for c in CHECKS}
+    records = {c: recorded(runs, c) for c in CHECKS}
+    outputs = {c: (runs / records[c]["output_file"]).read_text(errors="replace") for c in CHECKS}
     lines = (verify.stdout or verify.stderr).strip().splitlines()
     return {"verdicts": {c["check"]: c["verdict"] for c in model.get("checks", [])}, "verify": verify.returncode,
             "verify_line": lines[0] if lines else "", "complete": complete.returncode,
-            "complete_report": complete_report, "outputs": outputs,
+            "complete_report": complete_report, "outputs": outputs, "records": records,
+            "tests": _junit_outcomes(proj / ".conductor" / "junit.xml"),
             "requirements": {r["id"]: r["verdict"] for r in model.get("requirements", [])},
             "reason": _reason(outputs[named]) if named else "", "dossier": dossier}
 
 
-def judge(refused: tuple, r: dict) -> list:
+def _junit_outcomes(path: Path) -> dict:
+    """Each test's outcome in the recorded JUnit run: passed, failed or skipped. The file is pytest's own output
+    in the throwaway project this script made, so the standard-library parser is enough (expat resolves no
+    external entities)."""
+    out = {}
+    for case in ET.parse(path).getroot().iter("testcase"):
+        kids = {child.tag for child in case}
+        out[case.get("name", "")] = "failed" if kids & {"failure", "error"} else "skipped" if "skipped" in kids \
+            else "passed"
+    return out
+
+
+def judge(name: str, refused: tuple, r: dict) -> list:
     """What did not go as expected (empty when the scenario went as expected)."""
     problems = []
     for c in CHECKS:
@@ -194,6 +218,10 @@ def judge(refused: tuple, r: dict) -> list:
         if c in refused:
             if got != "refused":
                 problems.append(f"{c} was {got}, not refused")
+            rec = r["records"].get(c, {})
+            for field, want in REFUSAL_RECORD[c].items():
+                if rec.get(field) != want:
+                    problems.append(f"{c} refused, but its record has {field} {rec.get(field)!r}, not {want!r}")
             for cause in REFUSAL_SAYS[c]:
                 if cause not in out:
                     problems.append(f"{c} refused, but its output does not give the expected cause ({cause!r})")
@@ -205,6 +233,16 @@ def judge(refused: tuple, r: dict) -> list:
                     problems.append(f"{c} passed without running ({sign!r} in its output)")
     if r["verify"] != 0:
         problems.append("the dossier does not verify")
+    got = r["tests"].get(INJECTION_TEST, "missing")
+    if got != INJECTION_OUTCOME[name]:
+        problems.append(f"{INJECTION_TEST} {got}, not {INJECTION_OUTCOME[name]}")
+    others = {t: o for t, o in r["tests"].items() if t != INJECTION_TEST and o != "passed"}
+    if others:
+        problems.append(f"other tests did not pass: {sorted(others)}")
+    reqs = r["requirements"]
+    want = {"FR-1": "proven", "FR-2": "proven", "FR-3": FR3_VERDICT[name]}
+    if reqs != want:
+        problems.append(f"the dossier's requirements are {reqs}, not {want}")
     rep = r["complete_report"]
     if not refused:
         if r["complete"] != 0 or rep.get("ok") is not True:
@@ -246,6 +284,14 @@ def main(argv=None) -> int:
     ap.add_argument("--scenario", action="append", choices=SCENARIOS, help="only this scenario (repeatable)")
     args = ap.parse_args(argv)
 
+    try:
+        return _main(args)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"ERROR the rehearsal could not run: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+
+
+def _main(args) -> int:
     work = Path(args.work).resolve() if args.work else Path(tempfile.mkdtemp(prefix="planted-flaw-"))
     work.mkdir(parents=True, exist_ok=True)
     out = Path(args.out).resolve() if args.out else work / "dossiers"
@@ -308,9 +354,7 @@ def main(argv=None) -> int:
     good = 0
     for name, (refused, named, r) in results.items():
         cells = [f"{(g.upper() if g == 'refused' else g):<23}" for g in (r["verdicts"].get(c, "missing") for c in CHECKS)]
-        r["problems"] = judge(refused, r)
-        if name == "suppression" and r["requirements"].get("FR-3") != "proven":
-            r["problems"].append("FR-3 is not shown as proven, so the plant is not hidden from the tests")
+        r["problems"] = judge(name, refused, r)
         ok = not r["problems"]
         good += ok
         print(f"{name:<12} " + " ".join(cells) + f" {'ok' if r['verify'] == 0 else 'FAILED':<7} "

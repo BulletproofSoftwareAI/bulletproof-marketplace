@@ -10,6 +10,7 @@
   recorded checks go into a signed `bpc dossier` that verifies, and only the clean one is
   complete. Tool commits are pinned in `versions.json`; a new CI job, `planted-flaw-demo`, runs
   the rehearsal.
+
 ## 2026-12-21: a2a-gateway 1.4.1
 
 - **a2a-gateway `v1.4.1`** @ `58fa32d` (patch: two security fixes to `POST /api/v1/web/read`:

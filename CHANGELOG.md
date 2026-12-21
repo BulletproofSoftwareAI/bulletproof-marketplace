@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-21: conductor-kernel 0.2.16, conductor-dev 1.4.0
+
+- **conductor-kernel `v0.2.16`** @ `ec422f6`. This release ports the efficiency proposals and adds recorded runs:
+  - A review loop over its cap escalates. `review-budget.py answer` records an attended operator's answer, and an unattended run asks nobody.
+  - Only CRITICAL, HIGH, stop-level and still-tracked findings are re-dispatched. Other MEDIUM, LOW and INFO findings wait in a review backlog that is fixed in one batch (`review-budget.py backlog`).
+  - The canonical dispatcher prose carries the review wave, spike, scope freeze, tests-as-plan, Gemini reviewer allowlist and phase timeline rules.
+  - In a project that declares `.conductor/checks.json`, a hook refuses a state write that sets a code gate to pass without a recorded run of its declared checks (blocking on STANDARD tiers and above; shell writes are not covered).
+  - Behaviour change: a round whose only findings are MEDIUM, LOW or INFO now passes. `CONDUCTOR_REVIEW_BACKLOG_SEVERITIES=none` restores re-dispatching every finding.
+- **conductor-dev `v1.4.0`** @ `ad7cb41`. It requires conductor-kernel `^0.2.16` (was `^0.2.15`), so upgrade both plugins together. The conductor's review budget follows the kernel's escalation and backlog. The canonical block and state schema are synced with 0.2.16, the agents keep interface-level specs with tests as the plan, and `rc-gate.py` understands the kernel's new open-item statuses.
+
 ## 2026-12-21: planted-flaw demo (W7-8)
 
 - **`demo/planted-flaw/`**: three planted flaws and a clean control, rehearsed by one script,

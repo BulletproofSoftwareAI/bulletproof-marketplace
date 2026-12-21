@@ -12,8 +12,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-conductor-kernel",
-        "ref": "conductor-kernel--v0.2.15",
-        "sha": "e0966d754e8ce9920b51e6feb8e3dbd45d7c8bde"
+        "ref": "conductor-kernel--v0.2.16",
+        "sha": "ec422f610a5dce16f0a63a517a6345104ad278a6"
       }
     },
     {
@@ -22,8 +22,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-conductor-dev",
-        "ref": "conductor-dev--v1.3.2",
-        "sha": "358f5887857c1baf49065fdce4c1ab3644c7dfbd"
+        "ref": "conductor-dev--v1.4.0",
+        "sha": "ad7cb41549d13f2be5f038bd87779ebcd8beeeea"
       }
     },
     {

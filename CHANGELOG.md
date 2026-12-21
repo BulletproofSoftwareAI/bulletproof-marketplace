@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-21: a2a-gateway 1.4.1
+
+- **a2a-gateway `v1.4.1`** @ `58fa32d` (patch: two security fixes to `POST /api/v1/web/read`:
+  the page is returned as the untrusted-content envelope alone, with no page-claimed frontmatter
+  outside it, and a URL with credentials is refused before the authz broker is asked, which is
+  told the URL with its query as `?[redacted]`; no dependency or setting changes). The image
+  digest is the one in the release's `image-digest.txt`, signed by tool-release. The entry's
+  ports, health, contracts and links are unchanged.
+
 ## 2026-12-21: a2a-gateway 1.4.0
 
 - **a2a-gateway `v1.4.0`** @ `41a1608` (minor: one new route, `POST /api/v1/web/read`, which reads a

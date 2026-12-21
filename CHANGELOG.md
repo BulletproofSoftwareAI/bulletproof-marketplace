@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-21: markdown-for-agents 1.2.1
+
+- **markdown-for-agents `v1.2.1`** @ `384e4ab` (patch: security fix, no dependency or setting
+  changes). The converter no longer logs a page URL's query string or credentials: every log
+  line, uvicorn's access line included, shows `scheme://host[:port]/path` with the query as
+  `?[redacted]` (a target holding `@` as `/[redacted]`), and a target URL with credentials
+  (`user:password@`) is refused with `400` before it is fetched or logged. The image digest is
+  the one in the release's `image-digest.txt`, signed by tool-release. The entry's ports,
+  health, contracts and links are unchanged.
+
 ## 2026-12-21: conductor-kernel 0.2.16, conductor-dev 1.4.0
 
 - **conductor-kernel `v0.2.16`** @ `ec422f6`. This release ports the efficiency proposals and adds recorded runs:

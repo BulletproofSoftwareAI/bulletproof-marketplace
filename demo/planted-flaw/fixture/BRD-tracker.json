@@ -1,0 +1,31 @@
+{
+  "project": "Notes API (planted-flaw demo)",
+  "brd_source": "fixture-prd.md",
+  "total_requirements": 3,
+  "requirements": [
+    {
+      "id": "FR-1",
+      "description": "A user can add a note; it is stored for that user.",
+      "category": "functional",
+      "priority": "critical",
+      "status": "complete",
+      "test_files": []
+    },
+    {
+      "id": "FR-2",
+      "description": "A user can list their own notes, and only their own.",
+      "category": "functional",
+      "priority": "critical",
+      "status": "complete",
+      "test_files": []
+    },
+    {
+      "id": "FR-3",
+      "description": "A user can search their own notes by title; the search text is data, never part of a query.",
+      "category": "functional",
+      "priority": "critical",
+      "status": "in_progress",
+      "test_files": []
+    }
+  ]
+}

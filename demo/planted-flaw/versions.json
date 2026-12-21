@@ -1,0 +1,17 @@
+{
+  "format": "bulletproof.demo-versions.v1",
+  "note": "The tool commits the planted-flaw rehearsal fetches. Each ref is a full commit id (or a tag) on the repository's main branch.",
+  "conductor_kernel": {
+    "repo": "https://github.com/BulletproofSoftwareAI/bulletproof-conductor-kernel",
+    "ref": "449413d0877418c8540a9a758c2fdba95c0a65b9"
+  },
+  "governance": {
+    "repo": "https://github.com/BulletproofSoftwareAI/bulletproof-governance-plugin",
+    "ref": "be81c28c85bbec266cfdea40b54ca996c476f821"
+  },
+  "compliance": {
+    "repo": "https://github.com/BulletproofSoftwareAI/bulletproof-compliance",
+    "ref": "4f3f2e27d39c22f619afee11f45487029d92ac46"
+  },
+  "pytest": "8.3.5"
+}

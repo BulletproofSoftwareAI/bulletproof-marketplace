@@ -1,0 +1,12 @@
+{
+  "schema_version": "3.0",
+  "project_name": "Notes API (planted-flaw demo)",
+  "domain": "dev",
+  "status": "in_progress",
+  "tier": "STANDARD",
+  "initiated_at": "2026-12-21T09:00:00Z",
+  "verification_status": {
+    "post_implementation": "pending",
+    "pre_release": "pending"
+  }
+}

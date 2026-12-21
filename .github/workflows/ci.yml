@@ -114,3 +114,17 @@ jobs:
         run: python scripts/check-services.py --remote --verify-signatures
       - name: Unit tests (hermetic; throwaway git repositories, no network)
         run: python -m unittest discover -s tests
+  planted-flaw-demo:
+    # W7-8: three planted flaws, each refused by its named check, and a clean control, against the
+    # tool commits pinned in demo/planted-flaw/versions.json (fetched; needs network).
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code != 'false'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Rehearse the planted-flaw demo (demo/planted-flaw/rehearse.py)
+        run: python3 demo/planted-flaw/rehearse.py --out "$RUNNER_TEMP/dossiers"

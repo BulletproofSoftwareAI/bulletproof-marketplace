@@ -17,7 +17,7 @@ The `suppression` plant is the point of the demo. With the failing test skipped,
 python3 demo/planted-flaw/rehearse.py
 ```
 
-It needs git, network access and Python 3.9 or newer. It fetches the tool versions pinned in `versions.json` into a temporary folder, runs the four scenarios there, and prints a table:
+It needs git, network access and Python 3.12 or newer (bulletproof-compliance requires it; with local checkouts, Python 3.9 or newer runs the script). It fetches the tool versions pinned in `versions.json` into a temporary folder, runs the four scenarios there, and prints a table:
 
 ```
 scenario     test                    w4-9-code-gate          w2-13-credential-guard  w2-7-suppression-guard  verify  complete  result
@@ -30,7 +30,7 @@ suppression  passed                  passed                  passed             
 REHEARSAL PASSED: 4/4 scenarios as expected
 ```
 
-After the table it prints each refusal in the check's own words, and each dossier's `bpc dossier verify` line. Exit 0 means every scenario went as expected, 1 means one did not, and 2 means the rehearsal could not run.
+After the table it prints each refusal in the check's own words, and each dossier's `bpc dossier verify` line. A scenario goes as expected only when each check has the expected verdict, and its own output also has to say why. The gate must cite the failed `test` run, the credential guard must name the key pattern, and the suppression guard must name the `noqa` and the skip. A check that passed must have actually run. The dossier must verify, and `--require-complete` must fail only with `incomplete` findings that name the refused check. For `suppression`, FR-3 must still show as proven. Exit 0 means every scenario went as expected, 1 means one did not, and 2 means the rehearsal could not run. The work folder, with the fetched tools, the throwaway signing key and the dossiers, is kept for inspection; delete it when done.
 
 To use local checkouts instead of the pins, give all three of `--kernel DIR`, `--governance DIR` and `--bpc PATH` (the `bpc` executable). Add `--python PATH` for a Python that can import pytest. `--out DIR` keeps the four dossiers somewhere you choose. `--scenario NAME` runs one scenario (repeatable).
 

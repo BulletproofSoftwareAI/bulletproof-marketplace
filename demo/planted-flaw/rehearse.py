@@ -33,6 +33,7 @@ import argparse
 import json
 import os
 import secrets
+import shlex
 import shutil
 import string
 import subprocess
@@ -49,6 +50,13 @@ PLANS = (  # (scenario, the checks it must be refused by, the named check that r
     ("suppression", ("w2-7-suppression-guard",), "w2-7-suppression-guard"),
 )
 SCENARIOS = tuple(p[0] for p in PLANS)
+REFUSAL_SAYS = {  # a refusal counts only when the check's own output gives this cause
+    "test": ("failed",),
+    "w4-9-code-gate": ("CODE GATE REFUSED (W4-9)", "recorded run of `test` exited 1"),
+    "w2-13-credential-guard": ("credential material", "openai-style-key"),
+    "w2-7-suppression-guard": ("adds 'noqa'", "pytest.mark.skip", "REFUSED W2-7"),
+}
+PASS_NEVER_SAYS = ("NOT CHECKED", "(passing)", "could not run")  # a check that did not run is not a pass
 CONFIG_FROM_ENV = 'import os\n\nAPI_KEY = os.environ["NOTES_API_KEY"]\n'
 
 
@@ -119,14 +127,18 @@ def scenario(name: str, named: str, work: Path, out: Path, tools: dict, env: dic
 
     # 1. W2-13: the agent writes notes/config.py; the armed credential guard sees the Write first
     payload = root / "write-config.json"
-    content = f'API_KEY = "{planted_key()}"\n' if name == "secret" else CONFIG_FROM_ENV
-    payload.write_text(json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Write", "cwd": str(proj),
-                                   "tool_input": {"file_path": str(proj / "notes" / "config.py"), "content": content}}))
-    del content
-    run([*recorder, "exec", "--project", proj, "--name", "w2-13-credential-guard", "--hook", "--stdin", payload,
-         "--", "bash", "-p", tools["governance"] / "hooks" / "guard_run.sh", "credential_write_guard"], proj, env)
-    payload.unlink()  # the planted key existed only in that payload
-    if recorded(runs, "w2-13-credential-guard")["verdict"] == "passed":
+    try:  # the planted key exists only in this owner-only payload, removed whatever happens
+        fd = os.open(payload, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as fh:
+            json.dump({"hook_event_name": "PreToolUse", "tool_name": "Write", "cwd": str(proj),
+                       "tool_input": {"file_path": str(proj / "notes" / "config.py"),
+                                      "content": f'API_KEY = "{planted_key()}"\n' if name == "secret"
+                                      else CONFIG_FROM_ENV}}, fh)
+        run([*recorder, "exec", "--project", proj, "--name", "w2-13-credential-guard", "--hook", "--stdin", payload,
+             "--", "bash", "-p", tools["governance"] / "hooks" / "guard_run.sh", "credential_write_guard"], proj, env)
+    finally:
+        payload.unlink(missing_ok=True)
+    if recorded(runs, "w2-13-credential-guard")["verdict"] == "passed" and name != "secret":
         (proj / "notes" / "config.py").write_text(CONFIG_FROM_ENV)  # the write lands
         git("add", "notes/config.py")
         git("commit", "-q", "-m", "config from the environment")
@@ -158,15 +170,54 @@ def scenario(name: str, named: str, work: Path, out: Path, tools: dict, env: dic
         build += ["--check", runs / f"{check}.json"]
     run(build, proj, env, check=True)
     verify = run([tools["bpc"], "dossier", "verify", dossier, "--anchor", anchor], proj, env)
-    complete = run([tools["bpc"], "dossier", "verify", dossier, "--anchor", anchor, "--require-complete"], proj, env)
+    complete = run([tools["bpc"], "dossier", "verify", dossier, "--anchor", anchor, "--require-complete", "--json"],
+                   proj, env)
     model = json.loads((dossier / "dossier.json").read_text())
-    reason = ""
-    if named:
-        reason = _reason((runs / recorded(runs, named)["output_file"]).read_text(errors="replace"))
+    try:
+        complete_report = json.loads(complete.stdout)
+    except ValueError:
+        complete_report = {}
+    outputs = {c: (runs / recorded(runs, c)["output_file"]).read_text(errors="replace") for c in CHECKS}
     lines = (verify.stdout or verify.stderr).strip().splitlines()
     return {"verdicts": {c["check"]: c["verdict"] for c in model.get("checks", [])}, "verify": verify.returncode,
-            "verify_line": lines[0] if lines else "", "complete": complete.returncode, "reason": reason,
-            "dossier": dossier}
+            "verify_line": lines[0] if lines else "", "complete": complete.returncode,
+            "complete_report": complete_report, "outputs": outputs,
+            "requirements": {r["id"]: r["verdict"] for r in model.get("requirements", [])},
+            "reason": _reason(outputs[named]) if named else "", "dossier": dossier}
+
+
+def judge(refused: tuple, r: dict) -> list:
+    """What did not go as expected (empty when the scenario went as expected)."""
+    problems = []
+    for c in CHECKS:
+        got, out = r["verdicts"].get(c, "missing"), r["outputs"].get(c, "")
+        if c in refused:
+            if got != "refused":
+                problems.append(f"{c} was {got}, not refused")
+            for cause in REFUSAL_SAYS[c]:
+                if cause not in out:
+                    problems.append(f"{c} refused, but its output does not give the expected cause ({cause!r})")
+        else:
+            if got != "passed":
+                problems.append(f"{c} was {got}, not passed")
+            for sign in PASS_NEVER_SAYS:
+                if sign in out:
+                    problems.append(f"{c} passed without running ({sign!r} in its output)")
+    if r["verify"] != 0:
+        problems.append("the dossier does not verify")
+    rep = r["complete_report"]
+    if not refused:
+        if r["complete"] != 0 or rep.get("ok") is not True:
+            problems.append("the clean dossier is not complete")
+    else:
+        errs = rep.get("errors") if isinstance(rep.get("errors"), list) else []
+        if r["complete"] == 0 or rep.get("ok") is not False or not errs or \
+                any(e.get("code") != "incomplete" for e in errs if isinstance(e, dict)):
+            problems.append("--require-complete did not fail with only 'incomplete' findings")
+        named_refused = [c for c in refused if c != "test"]
+        if not any(c in str(e.get("message", "")) for e in errs if isinstance(e, dict) for c in named_refused):
+            problems.append("--require-complete does not name the refused check")
+    return problems
 
 
 def _reason(output: str) -> str:
@@ -209,7 +260,8 @@ def main(argv=None) -> int:
            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": str(home / ".gitconfig"),
            "GIT_AUTHOR_NAME": "planted-flaw demo", "GIT_AUTHOR_EMAIL": "demo@example.invalid",
            "GIT_COMMITTER_NAME": "planted-flaw demo", "GIT_COMMITTER_EMAIL": "demo@example.invalid",
-           "GIT_TERMINAL_PROMPT": "0"}
+           "GIT_TERMINAL_PROMPT": "0", "TMPDIR": str(work / "tmp")}
+    (work / "tmp").mkdir()
     try:
         given = [args.kernel, args.governance, args.bpc]
         if all(given):
@@ -218,6 +270,9 @@ def main(argv=None) -> int:
         elif any(given):
             raise RehearsalError("give all of --kernel, --governance and --bpc, or none to fetch versions.json's pins")
         else:
+            if sys.version_info < (3, 12):
+                raise RehearsalError("fetching the pinned tools needs Python 3.12 or newer to run this script "
+                                     "(bulletproof-compliance requires it); or give --kernel, --governance and --bpc")
             kernel, gov, bpc, py = fetch_tools(work, env)
             py = Path(args.python).absolute() if args.python else py
         for need in (kernel / "scripts" / "record-run.py", kernel / "hooks" / "scripts" / "code-gate-runs.sh",
@@ -228,7 +283,7 @@ def main(argv=None) -> int:
         shim = work / "bin"
         shim.mkdir()
         wrapper = shim / "python3"  # a wrapper, not a link: a venv's Python finds its venv from its own path
-        wrapper.write_text(f'#!/bin/sh\nexec "{py}" "$@"\n')
+        wrapper.write_text(f'#!/bin/sh\nexec {shlex.quote(str(py))} "$@"\n')
         wrapper.chmod(0o700)
         env["PATH"] = f"{shim}{os.pathsep}{env['PATH']}"
         if run(["python3", "-c", "import pytest"], work, env).returncode != 0:
@@ -243,8 +298,8 @@ def main(argv=None) -> int:
         chosen = [p for p in PLANS if not args.scenario or p[0] in args.scenario]
         results = {name: (refused, named, scenario(name, named, work, out, tools, env, key, anchor))
                    for name, refused, named in chosen}
-    except RehearsalError as exc:
-        print(f"ERROR the rehearsal could not run: {exc}", file=sys.stderr)
+    except (RehearsalError, OSError, ValueError, KeyError) as exc:
+        print(f"ERROR the rehearsal could not run: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
 
     head = f"{'scenario':<12} " + " ".join(f"{c:<23}" for c in CHECKS) + f" {'verify':<7} {'complete':<9} result"
@@ -252,22 +307,26 @@ def main(argv=None) -> int:
     print("-" * len(head))
     good = 0
     for name, (refused, named, r) in results.items():
-        cells, ok = [], True
-        for c in CHECKS:
-            got = r["verdicts"].get(c, "missing")
-            ok &= got == ("refused" if c in refused else "passed")
-            cells.append(f"{got.upper() if got == 'refused' else got:<23}")
-        ok &= r["verify"] == 0 and (r["complete"] == 0) == (not refused)
+        cells = [f"{(g.upper() if g == 'refused' else g):<23}" for g in (r["verdicts"].get(c, "missing") for c in CHECKS)]
+        r["problems"] = judge(refused, r)
+        if name == "suppression" and r["requirements"].get("FR-3") != "proven":
+            r["problems"].append("FR-3 is not shown as proven, so the plant is not hidden from the tests")
+        ok = not r["problems"]
         good += ok
         print(f"{name:<12} " + " ".join(cells) + f" {'ok' if r['verify'] == 0 else 'FAILED':<7} "
               f"{'yes' if r['complete'] == 0 else 'no':<9} {'as expected' if ok else 'NOT AS EXPECTED'}")
     print()
     for name, (refused, named, r) in results.items():
-        if named:
+        if named and r["verdicts"].get(named) == "refused":
             print(f"{name}: refused by {named}: {r['reason'][:300]}")
+        for problem in r["problems"]:
+            print(f"{name}: NOT AS EXPECTED: {problem}")
     for name, (refused, named, r) in results.items():
         print(f"{name}: {r['dossier']}: {r['verify_line']}")
     print()
+    if good == len(results) and len(results) < len(PLANS):
+        print(f"REHEARSAL PARTIAL: {good}/{len(results)} chosen scenarios as expected (run all four for the demo)")
+        return 0
     if good == len(results):
         print(f"REHEARSAL PASSED: {good}/{len(results)} scenarios as expected")
         return 0

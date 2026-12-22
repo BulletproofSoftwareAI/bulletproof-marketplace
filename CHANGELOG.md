@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22: conductor-dev 1.5.0
+
+- **conductor-dev `v1.5.0`** @ `f559de4`. It requires conductor-kernel `^0.2.17`, which the pinned 0.2.17 satisfies. Every agent works with a context of about 150,000 tokens, agents wait for long work without polling, and a low context level no longer ends a run. Start the conductor with `claude --autocompact 150k`; a plugin cannot set that for the session. Known limit, as in every release so far: the hardening loops can still count a failed Code Hardener scan as a pass, so check the scan's status before you rely on one. The release candidate gate accepts only a completed scan.
+
 ## 2026-12-22: conductor-dev 1.4.2
 
 - **conductor-dev `v1.4.2`** @ `15d329c` (patch, no dependency change). The release candidate gate ends all child processes of a test, build or scan at a time limit, says more clearly why a scan was refused, and no longer fails on long lists in the tag message. A secret in a merge commit counts as a copy only when its whole text is the same.

@@ -73,8 +73,8 @@
         "source": "git-subdir",
         "url": "https://github.com/BulletproofSoftwareAI/bulletproof-compliance.git",
         "path": "plugin",
-        "ref": "v0.2.0",
-        "sha": "160922f2cb065a2d4ab0458112c1ef0808bc63cc"
+        "ref": "v0.3.0",
+        "sha": "0dfac1b94887fbdfaffdda3bbe0ce5aa0f6752b6"
       }
     }
   ]

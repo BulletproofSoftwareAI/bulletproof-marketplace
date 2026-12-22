@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-22: compliance 0.3.0
+
+- **compliance `v0.3.0`** @ `0dfac1b` (minor). It fixes a fault in 0.2.0: a skipped test could still count as proven in a proof dossier, because one
+  passing test was enough. Build dossiers made with 0.2.0 again if you rely on them. New: the GDPR as evidence per article, the EU AI Act as
+  amended by Regulation (EU) 2026/1744, and unsigned dossiers. A `legal_refs` value in `BRD-tracker.json` that names no entry of a law now stops
+  `bpc report` and `bpc dossier build`. The plugin pin and `compliance-server` both move to `v0.3.0`; the image digest is the one in the release's
+  `image-digest.txt`. Ports, health and contracts are unchanged. Reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-22: conductor-dev 1.5.0
 
 - **conductor-dev `v1.5.0`** @ `f559de4`. It requires conductor-kernel `^0.2.17`, which the pinned 0.2.17 satisfies. Every agent works with a context of about 150,000 tokens, agents wait for long work without polling, and a low context level no longer ends a run. Start the conductor with `claude --autocompact 150k`; a plugin cannot set that for the session. Known limit, as in every release so far: the hardening loops can still count a failed Code Hardener scan as a pass, so check the scan's status before you rely on one. The release candidate gate accepts only a completed scan.

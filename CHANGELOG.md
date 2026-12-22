@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22: conductor-kernel 0.2.17, conductor-dev 1.4.1
+
+- **conductor-kernel `v0.2.17`** @ `2542067`. It uses fewer tokens per run; no check was removed. In headless runs a workflow's agents run in the foreground, so the orchestrator does not poll for them. Every agent has a context window of 150,000 tokens, which needs Claude Code 2.1.296 or later.
+- **conductor-dev `v1.4.1`** @ `f98db54`. It requires conductor-kernel `^0.2.16`, which 0.2.17 satisfies. The release candidate gate counts a scan (`semgrep`, `gitleaks`, `trivy` or Code Hardener) only when its output proves that it is complete. It needs the whole git history and git 2.31 or later. `semgrep` gets up to 600 seconds for one rule in one file (`CONDUCTOR_RC_SEMGREP_RULE_TIMEOUT`), so a scan can take longer.
+
 ## 2026-12-21: markdown-for-agents 1.2.1
 
 - **markdown-for-agents `v1.2.1`** @ `384e4ab` (patch: security fix, no dependency or setting

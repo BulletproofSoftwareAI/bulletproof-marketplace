@@ -32,8 +32,8 @@
       "source": {
         "source": "github",
         "repo": "BulletproofSoftwareAI/bulletproof-context-guard",
-        "ref": "context-guard--v3.9.0",
-        "sha": "b0f033e500fd4d47ce6e7a24b33967fa26e97fee"
+        "ref": "context-guard--v3.10.0",
+        "sha": "80b7a9770a61e791c0d4784003093aa6d02ef4d7"
       }
     },
     {

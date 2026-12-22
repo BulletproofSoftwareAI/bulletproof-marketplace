@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22: context-guard 3.10.0
+
+- **context-guard `v3.10.0`** @ `80b7a97`. It uses fewer tokens: each warning level speaks once, tool calls inside subagents get no message, and the state save is asked for only while it is missing. The levels are measured against the point where the session really compacts: the window is the one Claude Code reports (2.1.336 or later), and subagent compactions no longer move the learned point. Each session has its own state file. `/context-guard:audit` shows what the plugin itself costs. Restart running sessions after the update.
+
 ## 2026-12-22: conductor-kernel 0.2.17, conductor-dev 1.4.1
 
 - **conductor-kernel `v0.2.17`** @ `2542067`. It uses fewer tokens per run; no check was removed. In headless runs a workflow's agents run in the foreground, so the orchestrator does not poll for them. Every agent has a context window of 150,000 tokens, which needs Claude Code 2.1.296 or later.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-22: conductor-dev 1.6.1, governance 0.6.1
+
+- **conductor-dev `v1.6.1`** @ `6a4b926`. It works with conductor-kernel 0.2.17, as before. The hardening loops count only a completed scan with a
+  valid result; until now a failed scan could count as a pass. **If a loop passed for you with an earlier version, look up its last scan in Code
+  Hardener.** The loops commit with a script of their own, compare your uncommitted files before and after your commit hooks, and store those files
+  as git objects first. `CODEHARDENER_URL` may hold only a host, port and path. Before the next release candidate, delete a leftover
+  `.conductor-cache/round-findings.json` if its review rounds were recorded. The release notes have the steps and the limits.
+- **governance `v0.6.1`** @ `3bd79a4` (patch). A command with a name in code after `.env`, such as `grep -rn self.env_name src`, runs unchanged
+  again. An env file with an ending that is not on the list in `docs/CONFIGURATION.md`, such as `app.env_mycompany`, is shown; 0.6.0 masked it.
+- Both reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-22: agentxdr 0.5.0
 
 - **agentxdr `v0.5.0`** @ `e5bbf19` (minor, was 0.4.9). **Two changes can stop an update or a script:** the node no longer starts when two places

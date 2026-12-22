@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22: governance 0.6.0
+
+- **governance `v0.6.0`** @ `bd47bdf` (minor). Three of the four guards that are active after installation now decide with bulletproof-core, which
+  the plugin brings along. **They refuse a little more than 0.5.0:** a background command that prints an env file, and more ways to signal the
+  Claude Code session itself. Known false alarm: a command with a name that runs on after `.env`, such as `grep -rn self.env_name src`, is
+  rewritten to mask its output, which can cause a permission prompt and is denied in a non-interactive `-p` run; the release notes name the way
+  out. New, and not active on their own: a check that refuses pull requests which weaken tests or scans, and five optional guards. Reviewed by
+  Claude only, scan by other models to follow.
+
 ## 2026-12-22: conductor-dev 1.6.0
 
 - **conductor-dev `v1.6.0`** @ `1e6383d`. It requires conductor-kernel `^0.2.17`, which the pinned 0.2.17 satisfies. **The release candidate gate

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22: conductor-dev 1.6.0
+
+- **conductor-dev `v1.6.0`** @ `1e6383d`. It requires conductor-kernel `^0.2.17`, which the pinned 0.2.17 satisfies. **The release candidate gate
+  is stricter and can refuse a release that 1.5.0 tagged:** open HIGH findings of the scans, a CRITICAL finding of a review round that no later
+  round resolved, a run whose state file is gone, and two state files that both name a run. The refusal names each finding, and an exception with
+  a reason is possible. One rule is looser: a Code Hardener scan still counts when only `.conductor/rc-gate.json` changed since. The hardening
+  loop and the project setup now commit only their own files; the release notes say how to check earlier commits. Known limit, as before: the
+  hardening loops can still count a failed Code Hardener scan as a pass. Reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-22: compliance 0.3.0
 
 - **compliance `v0.3.0`** @ `0dfac1b` (minor). It fixes a fault in 0.2.0: a skipped test could still count as proven in a proof dossier, because one

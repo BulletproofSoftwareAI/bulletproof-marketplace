@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22: agentxdr 0.5.1
+
+- **agentxdr `v0.5.1`** @ `3cc5820` (patch, was 0.5.0). For nodes with a judge: long steps are judged in up to four parts, and a step that was
+  not judged as a whole is recorded and counted. **You may see a new alert, `judge_incomplete`,** and more `judge` records in the ledger. The node
+  now asks Ollama for a context of 8,192 tokens, which may need more memory; on a small machine set `AGENTXDR_JUDGE_NUM_CTX` lower. A decimal
+  number in a field that is stored as it is, such as a token count, no longer fails the step. The image digest is the one in the release's
+  `image-digest.txt`, the `install.sh` sha256 the one in its `SHA256SUMS`. Ports, health path and contracts are unchanged. Reviewed by Claude only,
+  scan by other models to follow.
+
 ## 2026-12-22: conductor-dev 1.6.1, governance 0.6.1
 
 - **conductor-dev `v1.6.1`** @ `6a4b926`. It works with conductor-kernel 0.2.17, as before. The hardening loops count only a completed scan with a

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22: conductor-dev 1.4.2
+
+- **conductor-dev `v1.4.2`** @ `15d329c` (patch, no dependency change). The release candidate gate ends all child processes of a test, build or scan at a time limit, says more clearly why a scan was refused, and no longer fails on long lists in the tag message. A secret in a merge commit counts as a copy only when its whole text is the same.
+
 ## 2026-12-22: context-guard 3.10.0
 
 - **context-guard `v3.10.0`** @ `80b7a97`. It uses fewer tokens: each warning level speaks once, tool calls inside subagents get no message, and the state save is asked for only while it is missing. The levels are measured against the point where the session really compacts: the window is the one Claude Code reports (2.1.336 or later), and subagent compactions no longer move the learned point. Each session has its own state file. `/context-guard:audit` shows what the plugin itself costs. Restart running sessions after the update.

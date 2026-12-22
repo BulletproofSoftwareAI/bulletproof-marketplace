@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-22: agentxdr 0.5.0
+
+- **agentxdr `v0.5.0`** @ `e5bbf19` (minor, was 0.4.9). **Two changes can stop an update or a script:** the node no longer starts when two places
+  name different modes, or when one place empties the mode while another sets it (`.env`, `compose.override.yaml`, your shell), so name it in one
+  place only; and `POST /v1/release` needs a new body with the caller's own token again under `step_up`. No body works on both versions. Copy the
+  tokens file before the update if you want to be able to go back. A contain token for a broker after 0.4.0 must hold the role `responder` only;
+  the entry now says so. New: business units, alert export (OTLP and syslog), cases, forensic replay, the `analyst` role and six detections for
+  delegation. Memory rollback is not available. The release notes have the steps, also for senders of your own in enforce mode. The image digest
+  is the one in the release's `image-digest.txt`, the `install.sh` sha256 the one in its `SHA256SUMS`. Ports, health path and contracts are
+  unchanged. Reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-22: governance 0.6.0
 
 - **governance `v0.6.0`** @ `bd47bdf` (minor). Three of the four guards that are active after installation now decide with bulletproof-core, which

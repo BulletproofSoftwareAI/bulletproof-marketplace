@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24: release notes workflow
+
+- Added the shared `release-notes` workflow: every change to this repository now needs a dated entry here.
+
 ## 2026-12-23: memory 3.1.0
 
 - **memory `v3.1.0`** @ `cff806c` (minor, was 3.0.2). **Update the MCP server, the dashboard and the n8n workflows together, and import the

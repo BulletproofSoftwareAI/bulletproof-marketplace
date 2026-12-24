@@ -1,5 +1,5 @@
 name: release-notes
-# Keeps the release pages in step with CHANGELOG.md. On a pull request a new version needs a dated section in CHANGELOG.md.
+# Keeps the release pages in step with CHANGELOG.md. On a pull request every change needs a dated line in CHANGELOG.md.
 # A release published without notes gets its changelog section, and once a day a version tag
 # without a release page gets one with its original date.
 on:
@@ -37,8 +37,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: BulletproofSoftwareAI/.github/actions/release-notes@b35ddf16b0d2e792842d9e6503890c0971b2db97 # main
-        with:
-          version-file: bulletproof-evals
 
   pages:
     name: Release pages

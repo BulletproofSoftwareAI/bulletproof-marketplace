@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23: memory 3.1.0
+
+- **memory `v3.1.0`** @ `cff806c` (minor, was 3.0.2). **Update the MCP server, the dashboard and the n8n workflows together, and import the
+  workflow files of this version:** old workflow files keep writing to the store directly. Six workflows now need `MEMORY_SERVER_URL` and
+  `GOVERNANCE_API_KEY` in n8n. Moving and copying memories needs Qdrant 1.16 or later. Scripts that edit, confirm or release a memory must send
+  `content_sha256`, and `causal_debug` looks only at the active project and `global` unless told otherwise. Known limit: do not merge and delete
+  the same memories at the same moment. The release notes have the steps. Both image digests are the ones the release published. Reviewed by
+  Claude only, scan by other models to follow.
+
 ## 2026-12-22: agentxdr 0.5.1
 
 - **agentxdr `v0.5.1`** @ `3cc5820` (patch, was 0.5.0). For nodes with a judge: long steps are judged in up to four parts, and a step that was

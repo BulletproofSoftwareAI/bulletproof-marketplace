@@ -6,7 +6,7 @@ contracts. Each contract has one owner; every tool tests its own side. catalog/v
 
 | Contract | Owner | Status |
 | --- | --- | --- |
-| [`health/v1`](health-v1.md) | the dashboard | **final** (2026-12-14); served by bulletproof-agentxdr (since v0.4.2) and, unreleased on `main`, by event-router, metrics-engine, runtime-security, markdown-for-agents, a2a-gateway, agent-economics, docs-portal and compliance. Not yet: memory. |
+| [`health/v1`](health-v1.md) | the dashboard | **final** (2026-12-14); served by bulletproof-agentxdr (since v0.4.2), event-router (v1.3.0), metrics-engine (v1.4.0), runtime-security (v2.1.0), markdown-for-agents (v1.2.0), a2a-gateway (v1.3.0) and compliance (v0.2.0) and, unreleased on `main`, by agent-economics and docs-portal. Not yet: memory. |
 | [`catalog/v1`](catalog-v1.md) | this catalog | **final** (2026-12-13); the source of truth for service versions, `catalog/services.json` (12 entries) |
 | `events/v1` | bulletproof-event-router | published in that repo (`contracts/events-v1.schema.json`, served at `GET /contracts/events/v1`); consumer tests in bulletproof-metrics-engine and conductor-kernel (the kernel's audit-event v1 schema must equal the copy events/v1 embeds) |
 | `aab-principal/v1` | bulletproof-authz-broker | published in that repo (`contracts/aab-principal-v1/`, test vectors); consumer tests in memory, a2a-gateway and agentxdr |

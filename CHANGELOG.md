@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-25: conductor-kernel 0.4.0 with conductor-dev 1.8.0
+
+- **conductor-kernel `v0.4.0`** @ `0e51b9c` and **conductor-dev `v1.8.0`** @ `cf60e90` **move together: update both, then restart Claude Code.**
+  conductor-dev 1.8.0 requires conductor-kernel `^0.4.0`, so with the kernel left at 0.3.0 Claude Code would not enable it.
+- **A run now has a token cap by default** (a STANDARD run 120M tokens). It shows an estimate first and warns at 80%. At the cap it saves its state and
+  pauses: it is not failed, no gate is skipped, and the release gate refuses it until it is resumed. `--token-cap 200M` sets another cap,
+  `--token-cap none` turns it off, `/conduct resume --token-cap <n>` goes on with a paused run.
+- **`cost_tracking.budget_limit_usd` no longer stops a run,** because it compared guessed money. Set `--token-cap` or `CONDUCTOR_TOKEN_CAP` instead.
+- Also contains conductor-kernel 0.3.1, which this catalog did not pin: the Gemini validator starts with a plain command, so a permission check that reads
+  commands literally no longer refuses it.
+- Both reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-24: memory 3.1.1
 
 - **memory `v3.1.1`** @ `eddc037` (patch, was 3.1.0). A full delete also removes the memory's row in the Postgres cold tier; before, the row

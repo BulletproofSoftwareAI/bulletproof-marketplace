@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-24: conductor-kernel 0.3.0 with conductor-dev 1.7.0
+
+- **conductor-kernel `v0.3.0`** @ `60fb6bb` and **conductor-dev `v1.7.0`** @ `28c7cf6` **move together: update both, then restart Claude Code.**
+  conductor-dev 1.7.0 requires conductor-kernel `^0.3.0`, so with the kernel left at 0.2.17 Claude Code would not enable it.
+- **Security, privacy and acceptance are settled in one design step before the code.** The rules are in `.conductor/design.json`, with one test each,
+  and the tests are recorded failing before Phase 3. The release gate refuses code that this step has not judged.
+- **Breaking: one run per folder.** When `conductor-state.json` and `workflow-state.json` both name a run, every write of either is blocked until the
+  state file of the finished run is moved out of the project.
+- **Breaking: the last phase on record counts only for the run it belongs to.** The first state write of a run that is under way during the update is
+  judged from phase 1, once. The release notes of both plugins have the steps and the limits.
+- Both reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-24: release notes workflow
 
 - Added the shared `release-notes` workflow: every change to this repository now needs a dated entry here.

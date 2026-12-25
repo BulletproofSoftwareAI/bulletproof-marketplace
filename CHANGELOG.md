@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-25: memory 3.1.2
+
+- **memory `v3.1.2`** @ `0b101be` (patch, was 3.1.1). A memory retired by a rollback stays stored until the undo: scheduled jobs, a prune and
+  recall's own clean-up no longer delete it. **Import three workflows again after the update** (TTL sweep, tier transfer, contradiction check);
+  the update of the server does not change workflows that are already imported. Both image digests are the ones the release published.
+  Reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-25: conductor-kernel 0.5.0 with conductor-dev 1.9.0
 
 - **conductor-kernel `v0.5.0`** @ `3210806` and **conductor-dev `v1.9.0`** @ `a2767c4` **move together: update both, then restart Claude Code.**

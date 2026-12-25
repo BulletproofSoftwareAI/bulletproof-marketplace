@@ -4,8 +4,8 @@
 
 - **memory `v3.1.1`** @ `eddc037` (patch, was 3.1.0). A full delete also removes the memory's row in the Postgres cold tier; before, the row
   stayed and recall could show it again. Retiring a memory covers its copies in working memory and under another id. **Copies that an earlier
-  version already brought back stay visible after the update;** the release notes say how to find and hide them. A Postgres that does not answer
-  no longer blocks the server. Both image digests are the ones the release published. Reviewed by Claude only, scan by other models to follow.
+  version already brought back stay visible after the update;** the release notes say how to find and hide them. A Postgres that accepts
+  connections but does not answer no longer blocks the server. Both image digests are the ones the release published. Reviewed by Claude only, scan by other models to follow.
 
 ## 2026-12-24: conductor-kernel 0.3.0 with conductor-dev 1.7.0
 

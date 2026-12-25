@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-25: conductor-kernel 0.5.0 with conductor-dev 1.9.0
+
+- **conductor-kernel `v0.5.0`** @ `3210806` and **conductor-dev `v1.9.0`** @ `a2767c4` **move together: update both, then restart Claude Code.**
+  conductor-dev 1.9.0 requires conductor-kernel `^0.5.0`, so with the kernel left at 0.4.0 Claude Code would not enable it.
+- **An unattended run no longer has to end at a HIGH security finding before the code.** Before Phase 3, a review gate that reaches its cap gets one repair
+  round. If the finding is still open and a failing test shows it, the run builds the app, and the release stays refused until a closing review confirms the
+  fix. A CRITICAL still stops the run, and so does the gate `spec_alignment`. This applies to software projects (domain `dev`); attended runs do not change.
+- The proof dossier lists these findings with the review that closed them, and with the commit if that was a closing review. While one is open there is no
+  dossier; the script's list names it as a gap.
+- **Going back:** conductor-kernel 0.4.0 refuses the state of a run in which a gate had a repair round, unless that same gate then stopped the run. Finish
+  a run that has not stopped on 0.5.0.
+- Both reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-25: conductor-kernel 0.4.0 with conductor-dev 1.8.0
 
 - **conductor-kernel `v0.4.0`** @ `0e51b9c` and **conductor-dev `v1.8.0`** @ `cf60e90` **move together: update both, then restart Claude Code.**

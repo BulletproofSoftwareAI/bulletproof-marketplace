@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-26: conductor-dev 1.10.1
+
+- **conductor-dev `v1.10.1`** @ `84a528d`. It needs the same conductor-kernel as 1.10.0 (`^0.6.0`). Update it, then restart Claude Code.
+- **The change log gets a valid entry when its hook inherits bash's POSIX mode, `errexit`, `nounset` or `pipefail`.** With bash before 5.1, such as the one
+  of macOS, an inherited POSIX mode gave invalid entries in `.conductor/change-log.jsonl` that named neither the tool nor the file. With
+  any bash, an inherited `errexit` could leave the entry out. Invalid entries already written are not repaired.
+- **A temporary file left by a stopped run can no longer keep the first proposed reason for a Code Hardener finding from being saved.** This concerned a
+  project without a `.conductor/rc-gate.json`.
+- Reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-26: conductor-kernel 0.6.0 with conductor-dev 1.10.0
 
 - **conductor-kernel `v0.6.0`** @ `566efbc` and **conductor-dev `v1.10.0`** @ `4ecbc0b` **move together: update both, then restart Claude Code.**

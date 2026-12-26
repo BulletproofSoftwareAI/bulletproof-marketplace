@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-25: memory 3.3.0
+
+- **memory `v3.3.0`** @ `0d0df92` (minor, was 3.1.2; includes 3.2.0). Two changes:
+  - **Team memory (3.2.0), off by default.** Several people can use one store. A memory is private to the person who stored it until that person
+    shares it with the project. Private means hidden from teammates, not encrypted: whoever runs the server, and anyone with the store's keys or a
+    backup, can read it.
+  - **The audit log holds fingerprints instead of memory text (3.3.0).** Reasons that a person types stay readable. Entries of earlier versions
+    stay as they are until you run `audit:clean`.
+- **Before you update:** update the server and the dashboard together, give both the same `BPM_AUDIT_KEY` (`bash init/ensure-secrets.sh` makes one),
+  and import the workflows again. After private memories are stored, do not go back to 3.1.x: it shows them to everyone who uses the store.
+- Both image digests are the ones the release published. Reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-25: compliance 0.4.0
 
 - **compliance `v0.4.0`** @ `e400f90` (minor, was 0.3.0). `bpc laws` lists the law entries a build requirement can cite. `bpc report` and the proof

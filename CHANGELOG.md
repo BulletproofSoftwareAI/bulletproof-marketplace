@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-26: memory 3.4.0
+
+- **memory `v3.4.0`** @ `27a8966`. The update does not change the stores, and no workflow has to be imported again.
+- **If you send tasks with `a2a_protocol`, update and restart every process that uses the store, when no task is running.** One of an earlier
+  version can still replace the result of a completed task by a failure.
+- **New, off by default: sending tasks to other agents over memory's HTTP bridge.** It is on only with `BPM_A2A_OVER_HTTP=true` and needs an
+  a2a-gateway (`A2A_GATEWAY_URL`, `A2A_GATEWAY_API_KEY`). The compose file passes none of these on: add them to `mcp-server` yourself. The caller
+  needs the `admin` grant, and in team mode it stays off.
+- **A `poll` while `delegate` still waits now follows the running task** instead of marking it as failed. A task can still be recorded as failed
+  while it runs, if `delegate` loses the gateway or no job id was stored. A completed task no longer comes with an old failure text.
+- Reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-26: conductor-dev 1.11.0
 
 - **conductor-dev `v1.11.0`** @ `b9eec27`. It needs the same conductor-kernel as 1.10.1 (`^0.6.0`). Update it, then restart Claude Code.

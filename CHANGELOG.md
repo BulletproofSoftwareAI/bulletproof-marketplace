@@ -4,7 +4,8 @@
 
 - **compliance `v0.4.0`** @ `e400f90` (minor, was 0.3.0). `bpc laws` lists the law entries a build requirement can cite. `bpc report` and the proof
   dossier say when an agent chose a reference to a law and no person has confirmed it. The CI Action tries three times when the server gives no
-  answer; with `on-unreachable: warn` it keeps the record, and `action/resend` can send it later.
+  answer; with `on-unreachable: warn` it keeps the record as a build artifact, and `action/resend` can send it later from
+  the same run. On a public repository anyone signed in to GitHub can read the kept record.
 - A dossier that shows an agent-proposed reference has edition 4, which `bpc` 0.3.0 does not check. Update `bpc` where you verify dossiers.
 - The plugin pin and `compliance-server` both move to `v0.4.0`; the image digest is the one the release published.
   Reviewed by Claude only, scan by other models to follow.

@@ -58,7 +58,7 @@ anonymously.
 
 Each plugin's version lives in its own `.claude-plugin/plugin.json`, and each catalog entry points at a
 `<plugin>--v<version>` tag. The one exception is bulletproof-compliance, a plugin in the `plugin/`
-directory of a product repo: its entry pins that repo's own release tag (`v0.3.0`), so no other
+directory of a product repo: its entry pins that repo's own release tag (`v0.4.0`), so no other
 plugin can declare a dependency on it. A new release is a new tag plus a catalog commit that moves the
 entry to it.
 

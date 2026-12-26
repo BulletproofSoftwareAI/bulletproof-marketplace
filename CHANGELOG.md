@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-26: conductor-kernel 0.6.0 with conductor-dev 1.10.0
+
+- **conductor-kernel `v0.6.0`** @ `566efbc` and **conductor-dev `v1.10.0`** @ `4ecbc0b` **move together: update both, then restart Claude Code.**
+  conductor-dev 1.10.0 requires conductor-kernel `^0.6.0`.
+- **Independent validation without Google's `agy`.** Where `agy` is not installed, a separate Claude process validates, and the reports say "same model
+  family as the builder". Such a computer now sends the material of a validation to Claude, if Claude Code is signed in with a Claude subscription;
+  before, nothing was sent and the validation ended in an error. To keep that, start Claude Code with `CONDUCTOR_VALIDATOR=agy`.
+- **A run can be tied to the PRD and design a person approved.** With `--expect-sha256` for the PRD or `--expect-design-sha256` for the design,
+  `/conduct new`, a resumed run and the release gate refuse another version. The design's hash covers its text and images, so it is not the SHA-256 of
+  the file: see conductor-dev's `docs/APPROVED-SOURCES.md`.
+- **In a build with personal data, an agent may propose the GDPR entries a test gives evidence for.** The dossier says that an agent proposed them until a
+  person confirms them. Proposing them and verifying such a dossier both need compliance 0.4.0 or later.
+- **The hardening loop passes when no real finding is open, not at score 1000.** An open critical, high or medium finding in the project's files stops the
+  build. For a false alarm of certain scanners an agent may write a reason, and a person must confirm it before the release. A finding about the whole
+  repository blocks only the release.
+- **Exceptions in `.conductor/rc-gate.json` for critical, high and medium findings and for secrets now need `confirmed_by`.** Existing entries without it
+  waive nothing until a person adds the name.
+- Both reviewed by Claude only, scan by other models to follow.
+
+## 2026-12-26: memory 3.3.1
+
+- **memory `v3.3.1`** @ `c5590ff` (patch, was 3.3.0): a memory that is deleted while a merge runs no longer stays in the merged memory.
+- **Merged memories made by earlier versions are not changed.** If one took in another merged memory, delete the ids it was made from (`source_ids`).
+- **A delete can take text of other memories with it.** Where the parts of a merged memory cannot be told apart, the whole part goes. The answer names the
+  other memories whose text went and that you no longer have (`other_text_removed`). A delete with `collection` can also remove more than before.
+- **Before you update:** update the server and the dashboard together, with the compose file attached to the release; the one in the tag still names the
+  3.3.0 images. The workflows need no new import when you come from 3.3.0.
+- Both image digests are the ones the release published. Reviewed by Claude only, scan by other models to follow. Not tested with real Qdrant and
+  Postgres servers.
+
 ## 2026-12-25: memory 3.3.0
 
 - **memory `v3.3.0`** @ `0d0df92` (minor, was 3.1.2; includes 3.2.0). Two changes:

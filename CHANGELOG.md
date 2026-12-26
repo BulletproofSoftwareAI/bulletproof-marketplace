@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-26: conductor-dev 1.11.0
+
+- **conductor-dev `v1.11.0`** @ `b9eec27`. It needs the same conductor-kernel as 1.10.1 (`^0.6.0`). Update it, then restart Claude Code.
+- **A release that passed the release-candidate gate with 1.10.1 can now be refused.** The gate refuses in four more cases; the refusal says what to do:
+  - An independent validation of a step ended without a verdict (an error or a time-out) and no later one of the same step let the run
+    proceed. Releases of a TRIVIAL or MINOR run are exempt; a run whose tier is not recorded is not.
+  - No Code Hardener scan took place and no person gave a name and a reason for this version. Releases of a TRIVIAL or MINOR run, and projects
+    without a run, are exempt; a run whose tier is not recorded is not.
+  - Semgrep or Trivy has an open medium finding in a category that Code Hardener did not cover. Until now only critical and high ones counted.
+  - The record of the run is missing and its exception names no person. An exception without a name that is already committed needs one, too.
+- These rules guard against forgetting, not against intent: whoever can edit the project's files can get around them.
+- Reviewed by Claude only, scan by other models to follow.
+
 ## 2026-12-26: conductor-dev 1.10.1
 
 - **conductor-dev `v1.10.1`** @ `84a528d`. It needs the same conductor-kernel as 1.10.0 (`^0.6.0`). Update it, then restart Claude Code.

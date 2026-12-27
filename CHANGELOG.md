@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27: context-guard 3.10.1
+
+- **context-guard `v3.10.1`** @ `c736935`. The level announcements and the message after a compaction are no longer shown on your screen. The model
+  still gets each of them, and the status line shows the level as before. Update the plugin, then restart Claude Code.
+
 ## 2026-12-27: fixes from a second scan in five tools
 
 Each changelog of these versions has the full list. The fixes were reviewed by Claude only.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27: memory 3.4.2
+
+- **memory `v3.4.2`** @ `8580245`. **Read "Before you update" in its changelog first.** Up to 3.4.1, compaction kept only the first 200 characters
+  of each memory it compacted and deleted the originals; it now takes only memories whose whole text fits. The daily cleanup of expired memories
+  (the TTL sweep) did not delete anything until now. Its first run after you import the workflows again deletes what is past its expiry date, so
+  make a backup and pin what is to stay before that. Then update, and run `bash workflows/import-workflows.sh` and `docker compose restart n8n`.
+  The import also switches on workflows you had turned off: turn them off again in n8n.
+
 ## 2026-12-27: context-guard 3.10.1
 
 - **context-guard `v3.10.1`** @ `c736935`. The level announcements and the message after a compaction are no longer shown on your screen. The model

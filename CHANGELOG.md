@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-27: fixes from a second scan in five tools
+
+Each changelog of these versions has the full list. The fixes were reviewed by Claude only.
+
+- **conductor-kernel `v0.6.1`** @ `29aaaff` and **conductor-dev `v1.11.1`** @ `996a48e`. Update both, then restart Claude Code.
+  - Their hooks and scripts no longer load Python modules from the project folder. If you set `PYTHONPATH` yourself and it names the project
+    or has an empty entry, some calls still do.
+  - A Code Hardener scan without a usable result no longer replaces the recorded verdict at the release gate. **A secret of low or info severity
+    now stays open in the hardening verdict**, so a loop that passed before can stop.
+  - A PASS from `agy` that contradicts itself in the asked form counts as FAIL. A paused run keeps its token record.
+- **governance `v0.6.2`** @ `ec05e18`. A refusal stands also when its audit record cannot be written. **A delegation is refused when the earlier ones cannot
+  be counted.** With `GOVERNANCE_AUDIT_REQUIRE_TOKEN` on (off by default), the audit records of the shipped hooks are still refused, so
+  the delegation limit is never reached; each hook process now reports it. If building the hook environment with Python 3.9 failed, run
+  `scripts/build-governance-venv.sh` again.
+- **bulletproof-compliance `v0.4.1`** @ `2c27515`, plugin and server. `action/resend` no longer fails a run in which nothing was kept.
+  **`bpc dossier build` now refuses some reports it accepted before**, for example one in UTF-16 with gitleaks findings. **`bpc dossier verify
+  --require-complete` now fails when tracker entries have no id or share one, also for older dossiers.** A dossier with shared ids made by 0.4.1
+  cannot be checked with bpc 0.4.0.
+- **memory `v3.4.1`** @ `d6945ae`. **Import the workflows again after you updated the server** (`bash workflows/import-workflows.sh`). In team mode, releasing or
+  rejecting a held memory needs a person's sign-in key or the operator's. A script that shares over `POST /memory/change` can get 409 when the
+  text has changed, and `GET /api/my-sessions` ignores search words now. A move whose copy is held for review no longer removes the original.
+  **Rejecting that copy still deletes the original when both have the same id**, as in the scheduled tier moves.
+  Tested with stand-ins, not with a real Qdrant server or n8n.
+
 ## 2026-12-26: memory 3.4.0
 
 - **memory `v3.4.0`** @ `27a8966`. The update does not change the stores, and no workflow has to be imported again.

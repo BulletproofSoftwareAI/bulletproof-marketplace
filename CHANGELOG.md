@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29: stricter planted-flaw rehearsal
+
+- `demo/planted-flaw/rehearse.py` first checks that the credential guard refuses a planted key, and stops with exit 2 if it does not. Before,
+  `--scenario clean` alone went as expected with the guard switched off.
+- The planted key goes to the guard through a pipe, so a rehearsal that is stopped leaves no file with it.
+- Any entry of the `--require-complete` report that is not an `incomplete` finding now counts against a scenario, also one that is not an object.
+- The rehearsal sets `PYTHONDONTWRITEBYTECODE` for the tools it runs. A guard started with `python3 -I` ignores it.
+
 ## 2026-12-28: signature check for the pinned release, and a correction
 
 - `scripts/check-services.py --verify-signatures` now also requires that each image was signed for the release tag in `ref`. Before, a genuine

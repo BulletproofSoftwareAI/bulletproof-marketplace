@@ -77,6 +77,12 @@ for every tool, so the identity alone would accept any tool's image in place of 
 must equal the entry's `repo`; `check-services.py` refuses an entry where it does not. A tool with
 its own release workflow (AgentXDR) names that workflow instead.
 
+The signer is also the same for every release of a tool, so it accepts an older image of that tool.
+The certificate names the tag that the release ran from. CI adds
+`--certificate-github-workflow-ref refs/tags/<ref>`, and an installer can do the same. A release that
+is published by hand (`workflow_dispatch`) must therefore be started from its tag, not from a branch:
+otherwise its certificate names the branch and CI refuses the pin.
+
 ## Compatibility table
 
 Two tools are compatible when every contract one consumes from the other is provided by it
@@ -88,7 +94,7 @@ at the same major version. Contract ids are `<name>/v<major>`: `events/v1`, `aab
 1. Every entry pins a released tag and its commit; no branches.
 2. Every service image is signed and the entry names its signer; an installer refuses an
    image whose signature does not verify for that signer. CI runs `cosign verify` on every
-   pinned digest.
+   pinned digest, also for the tag in `ref`.
 3. A tool may not require another tool. Links are optional, and their absence shows as
    `off` in `health/v1`.
 4. Adding, upgrading or removing a tool is a PR to this repo that changes only its entry

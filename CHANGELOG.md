@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29: conductor-kernel 0.7.1
+
+- **conductor-kernel `0.7.1`** @ `0373c29`. A status page that runs as another user can see whether a run is paused at its token cap: a run
+  now also keeps `.conductor/runs/token-cap-status.out`. `token-cap-status` is a reserved check name from this version on. conductor-dev stays
+  at `1.13.0`.
+
 ## 2026-12-29: new releases of seven tools
 
 Read the entry for the new version in each tool's changelog first. What needs your attention:

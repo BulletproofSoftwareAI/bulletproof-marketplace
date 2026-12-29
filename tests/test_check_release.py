@@ -410,6 +410,12 @@ class SemverTest(unittest.TestCase):
         ("1.0.0-rc.2", ">=1.0.0-rc.1", True), ("5.0.0", "*", True), ("1.2.0", "1.0.0 - 1.2.0", True),
         ("1.2.1", "1.0.0 - 1.2.0", False), ("1.2.5", "<=1.2", True), ("1.3.0", "<=1.2", False),
         ("1.3.0", ">1.2", True), ("1.2.5", ">1.2", False), ("0.2.1", ">= 0.2.0", True),
+        # A bound the check adds itself admits no prerelease; a -0 that the range names is one like any other.
+        ("1.3.0-alpha.1", "<=1.2 >=1.3.0-alpha.0", False), ("0.7.0-rc.1", "^0.6.0 >=0.7.0-rc.1", False),
+        ("1.3.0-alpha.1", "<1.3 >=1.3.0-alpha.0", False), ("0.6.0-0", ">=0.6.0-0", True), ("0.6.0-0", "=0.6.0-0", True),
+        ("0.6.0-rc.1", "^0.6.0-0", True), ("0.7.0-0", "^0.6.0", False),
+        # Build metadata, with a "-" in it or not, is no part of the version that counts.
+        ("0.6.0-rc.1", ">=0.6.0+build-0", False), ("0.6.0", "=0.6.0+build-0", True), ("0.6.0-rc.1", "=0.6.0-rc.1+b-0", True),
     ]
 
     def test_ranges(self):
@@ -422,6 +428,13 @@ class SemverTest(unittest.TestCase):
             with self.subTest(range=rng):
                 with self.assertRaises(ValueError):
                     cr.satisfies("1.0.0", rng)
+
+
+class ReleaseNotesTest(unittest.TestCase):
+    def test_the_comment_names_who_needs_no_entry(self):
+        text = (HERE.parent / ".github/workflows/release-notes.yml").read_text()
+        self.assertIn("user.login != 'dependabot[bot]'", text)
+        self.assertIn("Dependabot", "".join(line for line in text.splitlines() if line.startswith("#")))
 
 
 if __name__ == "__main__":

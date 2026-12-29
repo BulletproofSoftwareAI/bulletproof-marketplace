@@ -17,6 +17,12 @@ DOC = json.loads((ROOT / "catalog/services.json").read_text())
 PLUGINS = {p["name"] for p in json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())["plugins"]}
 PORTS = (ROOT / "PORTS.md").read_text()
 
+
+
+def entry_port(name):
+    return next(e for e in DOC["services"] if e["name"] == name)["ports"][0]["default"]
+
+
 # Every rule, each with an entry it must refuse. The entry changed is the one named (agentxdr has
 # an install and serves health/v1; event-router uses the shared release workflow's signer).
 BAD = [
@@ -35,6 +41,9 @@ BAD = [
     ("agentxdr", {"install__sha256": "abc"}, "install sha256"),
     ("agentxdr", {"off_switch": None}, "must name its off_switch"),
     ("agentxdr", {"ports__0__default": 8999}, "is not in PORTS.md"),
+    ("agentxdr", {"ports__0__default": ".*"}, "is not a whole number from 1024 to 65535"),
+    ("agentxdr", {"ports__0__default": str(entry_port("agentxdr"))}, "is not a whole number from 1024 to 65535"),
+    ("agentxdr", {"ports__0__default": 80}, "is not a whole number from 1024 to 65535"),
     ("agentxdr", {"ports__0__env": "OTHER_PORT"}, "is not in PORTS.md"),
     ("event-router", {"ports__0__default": 8086}, "is not in PORTS.md"),
     ("agentxdr", {"health__port": 9999}, "health port"),

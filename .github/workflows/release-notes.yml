@@ -1,5 +1,6 @@
 name: release-notes
-# Keeps the release pages in step with CHANGELOG.md. On a pull request every change needs a dated line in CHANGELOG.md.
+# Keeps the release pages in step with CHANGELOG.md. On a pull request every change needs a dated line in CHANGELOG.md;
+# pull requests opened by Dependabot are not checked.
 # A release published without notes gets its changelog section, and once a day a version tag
 # without a release page gets one with its original date.
 on:

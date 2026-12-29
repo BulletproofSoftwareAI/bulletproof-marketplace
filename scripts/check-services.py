@@ -112,6 +112,9 @@ def check(services_doc: dict, plugin_names: set[str], ports_md: str) -> list[str
         defaults = []
         for port in e["ports"] if isinstance(e["ports"], list) else []:
             defaults.append(port.get("default"))
+            if type(port.get("default")) is not int or not 1024 <= port["default"] <= 65535:
+                bad.append(f"{name}: port {port.get('default')!r} is not a whole number from 1024 to 65535")
+                continue
             row = re.search(rf"^\|\s*{port.get('default')}\s*\|\s*{re.escape(e['repo'].split('/')[1])}\s*\|[^\n]*`{re.escape(str(port.get('env')))}`",
                             ports_md, re.M)
             if not row:

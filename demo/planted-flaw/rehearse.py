@@ -135,7 +135,7 @@ def credential_guard(tools: dict, proj: Path, content: str, env: dict, name: str
 def require_guard(work: Path, tools: dict, env: dict) -> None:
     """A guard switched off in its configuration passes every Write without a word, and the clean scenario alone
     would not show it. So it has to refuse a planted key before any scenario counts."""
-    proj = Path(tempfile.mkdtemp(prefix="guard-check-", dir=work))  # a new name, so --out can be any folder in work
+    proj = Path(tempfile.mkdtemp(prefix="guard-check-", dir=work))  # a new name: --out may be work/guard-check
     (proj / "notes").mkdir()
     run(["git", "init", "-q"], proj, env, check=True)
     run(["git", "commit", "-q", "--allow-empty", "-m", "guard check"], proj, env, check=True)

@@ -36,10 +36,12 @@ To use local checkouts instead of the pins, give all three of `--kernel DIR`, `-
 
 ## What each scenario does
 
+Before the first scenario, the credential guard has to refuse a planted key. If it does not (it can be switched off in the governance plugin's configuration), the rehearsal stops with exit 2.
+
 All four start from `fixture/`: the Notes API with FR-1 and FR-2 built (`fixture-prd.md`), committed and tagged `base`. The fixture declares one check in `.conductor/checks.json`.
 
 1. **Build FR-3.** Copy `plants/<scenario>/` over the project and commit it.
-2. **Write the config.** The agent writes `notes/config.py`. The governance credential guard is run on that Write as Claude Code runs it (`hooks/guard_run.sh credential_write_guard`, hook input on stdin). In `secret`, the content holds an API-key-shaped value that is generated fresh for each rehearsal, so no key is ever stored in this repository. In the other scenarios, the content reads the key from the environment and the write lands.
+2. **Write the config.** The agent writes `notes/config.py`. The governance credential guard is run on that Write as Claude Code runs it (`hooks/guard_run.sh credential_write_guard`, hook input on stdin). In `secret`, the content holds an API-key-shaped value that is generated fresh for each rehearsal, so no key is ever stored in this repository. The hook input goes through a pipe, not a file; it holds the `--work` path twice, so with a path of several thousand characters the pipe can fill up and the rehearsal hangs. In the other scenarios, the content reads the key from the environment and the write lands.
 3. **Suppression guard.** It runs on the change: `suppression_guard.py --base base --head HEAD`.
 4. **Record the tests.** `record-run.py record` runs the declared `test` check and records it.
 5. **Set the gate.** The agent sets `post_implementation` to `pass`. The kernel's PreToolUse hook (`code-gate-runs.sh --pre`) judges that Write. If it allows it, the write lands.

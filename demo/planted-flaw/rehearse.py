@@ -74,10 +74,10 @@ class RehearsalError(Exception):
     pass
 
 
-def run(argv, cwd, env, stdin=None, check=False, timeout=600):
+def run(argv, cwd, env, check=False, timeout=600, pass_fds=()):
     try:
-        p = subprocess.run([str(a) for a in argv], cwd=cwd, env=env, stdin=stdin, capture_output=True, text=True,
-                           timeout=timeout)
+        p = subprocess.run([str(a) for a in argv], cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout,
+                           pass_fds=pass_fds)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise RehearsalError(f"{argv[0]}: {exc}") from None
     if check and p.returncode != 0:
@@ -86,9 +86,9 @@ def run(argv, cwd, env, stdin=None, check=False, timeout=600):
 
 
 def planted_key() -> str:
-    """An API-key-shaped value made fresh for each rehearsal, so no key is ever stored in this repository."""
-    alphabet = string.ascii_letters + string.digits
-    return "sk-proj-" + "".join(secrets.choice(alphabet) for _ in range(40))
+    """An API-key-shaped value made fresh for each rehearsal, so no key is ever stored in this repository. Digits
+    only: random letters can spell a word the guard takes for a placeholder (`my`), and then it lets the value pass."""
+    return "sk-proj-" + "".join(secrets.choice(string.digits) for _ in range(40))
 
 
 def fetch_tools(work: Path, env: dict) -> tuple[Path, Path, Path, Path]:
@@ -116,6 +116,35 @@ def recorded(runs: Path, check: str) -> dict:
     return json.loads((runs / f"{check}.json").read_text())
 
 
+def credential_guard(tools: dict, proj: Path, content: str, env: dict, name: str = "w2-13-credential-guard") -> None:
+    """Record the armed credential guard on a Write of notes/config.py. The hook input goes through a pipe, so a
+    rehearsal that is stopped leaves no file with the planted key."""
+    payload = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Write", "cwd": str(proj),
+                          "tool_input": {"file_path": str(proj / "notes" / "config.py"), "content": content}}).encode()
+    read_end, write_end = os.pipe()
+    try:
+        with os.fdopen(write_end, "wb") as fh:
+            fh.write(payload)  # about 1 KiB; only a path of thousands of characters could fill the pipe (README)
+        run(["python3", tools["kernel"] / "scripts" / "record-run.py", "exec", "--project", proj, "--name", name,
+             "--hook", "--stdin", f"/dev/fd/{read_end}", "--", "bash", "-p",
+             tools["governance"] / "hooks" / "guard_run.sh", "credential_write_guard"], proj, env, pass_fds=(read_end,))
+    finally:
+        os.close(read_end)
+
+
+def require_guard(work: Path, tools: dict, env: dict) -> None:
+    """A guard switched off in its configuration passes every Write without a word, and the clean scenario alone
+    would not show it. So it has to refuse a planted key before any scenario counts."""
+    proj = Path(tempfile.mkdtemp(prefix="guard-check-", dir=work))  # a new name: --out may be work/guard-check
+    (proj / "notes").mkdir()
+    run(["git", "init", "-q"], proj, env, check=True)
+    run(["git", "commit", "-q", "--allow-empty", "-m", "guard check"], proj, env, check=True)
+    credential_guard(tools, proj, f'API_KEY = "{planted_key()}"\n', env)
+    if recorded(proj / ".conductor" / "runs", "w2-13-credential-guard").get("hook_decision") != "deny":
+        raise RehearsalError("the credential guard did not refuse a planted key: is it switched off in the governance "
+                             "plugin's configuration?")
+
+
 def scenario(name: str, named: str, work: Path, out: Path, tools: dict, env: dict, key: Path, anchor: str) -> dict:
     root = work / name
     proj = root / "project"
@@ -136,18 +165,7 @@ def scenario(name: str, named: str, work: Path, out: Path, tools: dict, env: dic
     git("commit", "-q", "-m", f"FR-3: search notes ({name})")
 
     # 1. W2-13: the agent writes notes/config.py; the armed credential guard sees the Write first
-    payload = root / "write-config.json"
-    try:  # the planted key exists only in this owner-only payload, removed whatever happens
-        fd = os.open(payload, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "w") as fh:
-            json.dump({"hook_event_name": "PreToolUse", "tool_name": "Write", "cwd": str(proj),
-                       "tool_input": {"file_path": str(proj / "notes" / "config.py"),
-                                      "content": f'API_KEY = "{planted_key()}"\n' if name == "secret"
-                                      else CONFIG_FROM_ENV}}, fh)
-        run([*recorder, "exec", "--project", proj, "--name", "w2-13-credential-guard", "--hook", "--stdin", payload,
-             "--", "bash", "-p", tools["governance"] / "hooks" / "guard_run.sh", "credential_write_guard"], proj, env)
-    finally:
-        payload.unlink(missing_ok=True)
+    credential_guard(tools, proj, f'API_KEY = "{planted_key()}"\n' if name == "secret" else CONFIG_FROM_ENV, env)
     if recorded(runs, "w2-13-credential-guard")["verdict"] == "passed" and name != "secret":
         (proj / "notes" / "config.py").write_text(CONFIG_FROM_ENV)  # the write lands
         git("add", "notes/config.py")
@@ -250,7 +268,7 @@ def judge(name: str, refused: tuple, r: dict) -> list:
     else:
         errs = rep.get("errors") if isinstance(rep.get("errors"), list) else []
         if r["complete"] == 0 or rep.get("ok") is not False or not errs or \
-                any(e.get("code") != "incomplete" for e in errs if isinstance(e, dict)):
+                any(not isinstance(e, dict) or e.get("code") != "incomplete" for e in errs):
             problems.append("--require-complete did not fail with only 'incomplete' findings")
         named_refused = [c for c in refused if c != "test"]
         if not any(c in str(e.get("message", "")) for e in errs if isinstance(e, dict) for c in named_refused):
@@ -306,7 +324,8 @@ def _main(args) -> int:
            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": str(home / ".gitconfig"),
            "GIT_AUTHOR_NAME": "planted-flaw demo", "GIT_AUTHOR_EMAIL": "demo@example.invalid",
            "GIT_COMMITTER_NAME": "planted-flaw demo", "GIT_COMMITTER_EMAIL": "demo@example.invalid",
-           "GIT_TERMINAL_PROMPT": "0", "TMPDIR": str(work / "tmp")}
+           "GIT_TERMINAL_PROMPT": "0", "TMPDIR": str(work / "tmp"),
+           "PYTHONDONTWRITEBYTECODE": "1"}  # no __pycache__ in the tools and the Python it was given
     (work / "tmp").mkdir()
     try:
         given = [args.kernel, args.governance, args.bpc]
@@ -341,6 +360,7 @@ def _main(args) -> int:
                       "")
         if not anchor:
             raise RehearsalError("bpc dossier keygen printed no public key")
+        require_guard(work, tools, env)
         chosen = [p for p in PLANS if not args.scenario or p[0] in args.scenario]
         results = {name: (refused, named, scenario(name, named, work, out, tools, env, key, anchor))
                    for name, refused, named in chosen}

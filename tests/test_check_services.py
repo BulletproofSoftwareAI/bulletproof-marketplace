@@ -23,6 +23,11 @@ def entry_port(name):
     return next(e for e in DOC["services"] if e["name"] == name)["ports"][0]["default"]
 
 
+def first_image(name):
+    """The ref of the entry's first image, from the catalog, so that a release does not change this test."""
+    return next(e for e in DOC["services"] if e["name"] == name)["images"][0]["ref"]
+
+
 # Every rule, each with an entry it must refuse. The entry changed is the one named (agentxdr has
 # an install and serves health/v1; event-router uses the shared release workflow's signer).
 BAD = [
@@ -31,7 +36,7 @@ BAD = [
     ("agentxdr", {"images__0__digest": "latest"}, "digest of"),
     ("agentxdr", {"images__0__ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentxdr:latest"}, "image ref"),
     ("agentxdr", {"images": []}, "at least one image"),
-    ("memory", {"images__1__ref": "ghcr.io/bulletproofsoftwareai/bulletproof-memory-mcp-server:3.4.2"}, "listed twice"),
+    ("memory", {"images__1__ref": first_image("memory")}, "listed twice"),
     ("agentxdr", {"signer__certificate_identity_regexp": "^https://github.com/evil/repo/"}, "signer identity"),
     ("agentxdr", {"signer__certificate_identity_regexp": "^https://github.com/BulletproofSoftwareAI/bulletproof-memory/"}, "signer identity"),
     ("event-router", {"signer__github_workflow_repository": "BulletproofSoftwareAI/bulletproof-memory"}, "github_workflow_repository"),

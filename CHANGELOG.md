@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-28: signature check for the pinned release, and a correction
+
+- `scripts/check-services.py --verify-signatures` now also requires that each image was signed for the release tag in `ref`. Before, a genuine
+  image of another release of the same tool passed too. All images pinned today pass. A release published by hand (`workflow_dispatch`) must be
+  started from its tag, or CI refuses its pin ([contracts/catalog-v1.md](contracts/catalog-v1.md)).
+- The entry for memory 3.4.0 now says that skipping the import of the workflows holds only when you come from 3.3.x.
+
 ## 2026-12-27: memory 3.4.2
 
 - **memory `v3.4.2`** @ `8580245`. **Read "Before you update" in its changelog first.** Up to 3.4.1, compaction kept only the first 200 characters
@@ -39,7 +46,8 @@ Each changelog of these versions has the full list. The fixes were reviewed by C
 
 ## 2026-12-26: memory 3.4.0
 
-- **memory `v3.4.0`** @ `27a8966`. The update does not change the stores, and no workflow has to be imported again.
+- **memory `v3.4.0`** @ `27a8966`. The update does not change the stores, and no workflow has to be imported again when you come from
+  3.3.x. From an older version, import the workflows again (see the entries below, from 3.1.0 on).
 - **If you send tasks with `a2a_protocol`, update and restart every process that uses the store, when no task is running.** One of an earlier
   version can still replace the result of a completed task by a failure.
 - **New, off by default: sending tasks to other agents over memory's HTTP bridge.** It is on only with `BPM_A2A_OVER_HTTP=true` and needs an

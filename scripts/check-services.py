@@ -11,7 +11,7 @@ offline checks pass), also check every pin against what is published: the pinned
 tag's peeled commit (`git ls-remote`), the pinned sha256 is that of the release's install.sh, and
 each pinned digest is what ghcr.io serves for the image tag (read anonymously, so the package must
 be public). With --verify-signatures (needs `cosign` on PATH and network access to Sigstore), also
-run `cosign verify` on every pinned digest with the entry's signer.
+run `cosign verify` on every pinned digest with the entry's signer and the tag in `ref`.
 
 Exit 0 when every check passes, 1 otherwise (one line per problem).
 """
@@ -187,12 +187,15 @@ def check_remote(e: dict) -> list[str]:
     return bad
 
 
-def cosign_verify(image: str, signer: dict) -> tuple[bool, str]:
-    """Run ``cosign verify`` on ``image`` (``ref@digest``) for the entry's signer. (ok, last line)."""
+def cosign_verify(image: str, signer: dict, ref: str) -> tuple[bool, str]:
+    """Run ``cosign verify`` on ``image`` (``ref@digest``) for the entry's signer and release tag ``ref``. (ok, last line).
+
+    The signer is the same for every release of a tool; only the certificate's workflow ref says which one the image is of."""
     proc = subprocess.run(["cosign", "verify", image,
                            "--certificate-identity-regexp", signer["certificate_identity_regexp"],
                            "--certificate-oidc-issuer", signer["certificate_oidc_issuer"],
-                           "--certificate-github-workflow-repository", signer["github_workflow_repository"]],
+                           "--certificate-github-workflow-repository", signer["github_workflow_repository"],
+                           "--certificate-github-workflow-ref", f"refs/tags/{ref}"],
                           capture_output=True, text=True, timeout=180)
     lines = (proc.stderr or proc.stdout).strip().splitlines()
     return proc.returncode == 0, (lines[-1] if lines else "")
@@ -202,7 +205,7 @@ def check_signatures(e: dict) -> list[str]:
     bad: list[str] = []
     for img in e["images"]:
         pinned = f"{img['ref'].rsplit(':', 1)[0]}@{img['digest']}"
-        ok, why = cosign_verify(pinned, e["signer"])
+        ok, why = cosign_verify(pinned, e["signer"], e["ref"])
         if not ok:
             bad.append(f"{e.get('name', '?')}: cosign verify failed for {pinned}: {why}")
     return bad

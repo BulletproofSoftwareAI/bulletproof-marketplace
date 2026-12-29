@@ -3,8 +3,10 @@
 import copy
 import importlib.util
 import json
+import subprocess
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("check_services", ROOT / "scripts" / "check-services.py")
@@ -165,15 +167,32 @@ class RemotePinsTest(unittest.TestCase):
 
     def test_signature_check_passes_the_pinned_digest_and_the_entry_signer_to_cosign(self):
         calls = []
-        cs.cosign_verify = lambda image, signer: (calls.append((image, signer)) or (True, ""))
+        cs.cosign_verify = lambda image, signer, ref: (calls.append((image, signer, ref)) or (True, ""))
         memory = entry_named(DOC, "memory")
         self.assertEqual(cs.check_signatures(memory), [])
         self.assertEqual([c[0] for c in calls],
                          [f"{i['ref'].rsplit(':', 1)[0]}@{i['digest']}" for i in memory["images"]])
-        self.assertTrue(all(c[1] is memory["signer"] for c in calls))
+        self.assertTrue(all(c[1] is memory["signer"] and c[2] == memory["ref"] for c in calls))
+
+    def test_a_signature_made_for_another_release_does_not_verify(self):
+        """The signer is the same for every release of a tool, so cosign must also be asked for the release's tag."""
+        router = entry_named(DOC, "event-router")
+        signed_for = {}
+
+        def cosign(cmd, **_kwargs):  # refuses like cosign does, by the options it is given
+            asked = dict(zip(cmd[3::2], cmd[4::2]))
+            ok = asked.get("--certificate-github-workflow-ref", signed_for["ref"]) == signed_for["ref"]
+            return subprocess.CompletedProcess(cmd, 0 if ok else 1, "", "" if ok else "expected GithubWorkflowRef")
+        with mock.patch.object(cs.subprocess, "run", cosign):
+            signed_for["ref"] = f"refs/tags/{router['ref']}"
+            self.assertEqual(cs.check_signatures(router), [])
+            signed_for["ref"] = "refs/tags/v0.0.1"
+            bad = cs.check_signatures(router)
+        self.assertEqual(len(bad), 1, bad)
+        self.assertIn("GithubWorkflowRef", bad[0])
 
     def test_a_signature_that_does_not_verify_fails(self):
-        cs.cosign_verify = lambda image, signer: (False, "no matching signatures")
+        cs.cosign_verify = lambda image, signer, ref: (False, "no matching signatures")
         bad = cs.check_signatures(entry_named(DOC, "agentxdr"))
         self.assertEqual(len(bad), 1, bad)
         self.assertIn("no matching signatures", bad[0])

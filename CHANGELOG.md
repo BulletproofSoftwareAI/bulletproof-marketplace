@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-29: new releases of seven tools
+
+Read "Before you update" (or "Before you upgrade") in each tool's changelog first. What needs your attention:
+
+- **agent-economics `v1.2.0`** @ `95a1157`. Calls under one cent now count in the ledger, the budgets and the reports. Stop every API instance
+  of the earlier version, run migrations 011 to 013, then start the new ones. The Redis account needs `EVAL`.
+- **memory `v3.5.1`** @ `9c9705f`. Moves, merges and deletes work with the memory as it is now. Back up, update, then import the workflow
+  files again. `init/restore.sh` takes only backups made with `init/backup.sh`. From a version before 3.4.2, read the notes of 3.4.2 too.
+- **compliance-server and the plugin bulletproof-compliance `v0.4.2`** @ `4ef38fb`. Evidence that arrives late no longer counts as new, so a
+  control can turn stale. Update the server before the GitHub Action.
+- **agentxdr `v0.5.2`** @ `b620f45`. Old `AGENTDR_` names in `.env` that the standalone compose file used to hide now count. A node whose
+  `node.key` was replaced leaves out the response records from before that, and says so at each start.
+- **governance `0.8.0`** @ `2b7c623`. If you use `GOVERNANCE_AUDIT_REQUIRE_TOKEN`, run `governance-audit init-token` once and restart every
+  service that writes audit records. More guards decide with the vendored bulletproof-core. Restart Claude Code after the update.
+- **conductor-kernel `0.7.0`** @ `02a64a1` and **conductor-dev `1.13.0`** @ `45104c2`. Upgrade both together. Each phase has a token budget;
+  going over it is escalated, and an unattended run goes on and names the phase in its report. A shell command of the main session that only
+  sleeps and looks is refused in a conductor workflow.
+
 ## 2026-12-29: stricter planted-flaw rehearsal
 
 - `demo/planted-flaw/rehearse.py` first checks that the credential guard refuses a planted key, and stops with exit 2 if it does not. Before,

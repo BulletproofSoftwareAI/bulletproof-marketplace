@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29: port numbers, prerelease ranges, and a correction
+
+- `scripts/check-services.py` refuses a port `default` that is not a whole number from 1024 to 65535, as the schema already says. A text
+  was used as a search pattern in PORTS.md, so `".*"` passed.
+- `scripts/check-release.py` treats prereleases in version ranges as npm does. `^0.6.0 >=0.7.0-rc.1` no longer admits `0.7.0-rc.1`, and
+  `>=0.6.0-0` admits the prereleases of 0.6.0.
+- Correction to the entry of 2026-12-24 on the `release-notes` workflow: pull requests opened by Dependabot are not checked for a dated entry.
+
 ## 2026-12-28: signature check for the pinned release, and a correction
 
 - `scripts/check-services.py --verify-signatures` now also requires that each image was signed for the release tag in `ref`. Before, a genuine

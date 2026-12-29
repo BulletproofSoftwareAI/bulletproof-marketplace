@@ -101,6 +101,11 @@ def _lo(parts, pre=None):
     return (tuple(full), tuple(pre.split(".")) if pre and len(parts) == 3 else None)
 
 
+def _below(parts):
+    """The bound '<X.Y.Z-0' of a partial version: below every version of that core, prereleases included."""
+    return _lo(parts)[0], ("0",)
+
+
 def _comparators(token: str):
     """Expand one range token into [(op, version)] with op in >=, >, <, <=."""
     m = re.match(r"^(\^|~>?|>=|<=|>|<|=)?\s*(.+)$", token)
@@ -114,18 +119,18 @@ def _comparators(token: str):
         if n == 0:
             return [(">=", ((0, 0, 0), None))]
         hi = parts[:-1] + [parts[-1] + 1]
-        return [(">=", _lo(parts)), ("<", _lo(hi, "0"))]
+        return [(">=", _lo(parts)), ("<", _below(hi))]
     if op in (">", ">=", "<", "<="):
         if n == 3:
             return [(op, _lo(parts, pre))]
         if op == ">=":
             return [(">=", _lo(parts))]
         if op == "<":
-            return [("<", _lo(parts, "0"))]
+            return [("<", _below(parts))]
         hi = parts[:-1] + [parts[-1] + 1] if n else [0]
         if op == ">":
             return [(">=", _lo(hi))]
-        return [("<", _lo(hi, "0"))]  # <=1.2 means <1.3.0-0
+        return [("<", _below(hi))]  # <=1.2 means <1.3.0-0
     if op.startswith("~"):
         lo = _lo(parts, pre)
         if n >= 2:
@@ -134,7 +139,7 @@ def _comparators(token: str):
             hi = [parts[0] + 1]
         else:
             return [(">=", ((0, 0, 0), None))]
-        return [(">=", lo), ("<", _lo(hi, "0"))]
+        return [(">=", lo), ("<", _below(hi))]
     # caret: do not change the left-most non-zero component
     lo = _lo(parts, pre)
     full = (parts + [0, 0, 0])[:3]
@@ -146,7 +151,7 @@ def _comparators(token: str):
         hi = [0, full[1] + 1]
     else:
         hi = [0, 0, full[2] + 1]
-    return [(">=", lo), ("<", _lo(hi, "0"))]
+    return [(">=", lo), ("<", _below(hi))]
 
 
 def _pre_tuple(pre):
@@ -180,8 +185,7 @@ def satisfies(version: str, rng: str) -> bool:
             ok = ok and {">=": a >= b, ">": a > b, "<": a < b, "<=": a <= b}[op]
         # A prerelease only satisfies a range that names a prerelease of the same core.
         if ok and v[1] is not None:
-            ok = any(pre is not None and core == v[0] for _op, (core, pre) in comps
-                     if not (pre == ("0",)))
+            ok = any(pre is not None and core == v[0] for _op, (core, pre) in comps)
         if ok:
             return True
     return False

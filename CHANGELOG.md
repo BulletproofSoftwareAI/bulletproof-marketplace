@@ -8,6 +8,7 @@
 - In a scenario that expects a refusal, an entry of the `--require-complete` report that is not an object now counts against it, as any finding
   other than `incomplete` did before. In the `clean` scenario only the exit code and `ok` of that report count.
 - The rehearsal sets `PYTHONDONTWRITEBYTECODE` for the tools it runs. A guard started with `python3 -I` ignores it.
+
 ## 2026-12-29: port numbers, prerelease ranges, and a correction
 
 - `scripts/check-services.py` refuses a port `default` that is not a whole number from 1024 to 65535, as the schema already says. A text

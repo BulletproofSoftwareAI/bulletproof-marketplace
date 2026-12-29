@@ -2,7 +2,7 @@
 
 ## 2026-12-29: new releases of seven tools
 
-Read "Before you update" (or "Before you upgrade") in each tool's changelog first. What needs your attention:
+Read the entry for the new version in each tool's changelog first. What needs your attention:
 
 - **agent-economics `v1.2.0`** @ `95a1157`. Calls under one cent now count in the ledger, the budgets and the reports. Stop every API instance
   of the earlier version, run migrations 011 to 013, then start the new ones. The Redis account needs `EVAL`.

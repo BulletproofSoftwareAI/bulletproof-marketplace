@@ -414,6 +414,8 @@ class SemverTest(unittest.TestCase):
         ("1.3.0-alpha.1", "<=1.2 >=1.3.0-alpha.0", False), ("0.7.0-rc.1", "^0.6.0 >=0.7.0-rc.1", False),
         ("1.3.0-alpha.1", "<1.3 >=1.3.0-alpha.0", False), ("0.6.0-0", ">=0.6.0-0", True), ("0.6.0-0", "=0.6.0-0", True),
         ("0.6.0-rc.1", "^0.6.0-0", True), ("0.7.0-0", "^0.6.0", False),
+        # Build metadata, with a "-" in it or not, is no part of the version that counts.
+        ("0.6.0-rc.1", ">=0.6.0+build-0", False), ("0.6.0", "=0.6.0+build-0", True), ("0.6.0-rc.1", "=0.6.0-rc.1+b-0", True),
     ]
 
     def test_ranges(self):

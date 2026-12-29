@@ -79,11 +79,10 @@ def _key(v):
 
 def _partial(s: str):
     """'1.2' -> ([1, 2], None); wildcards stop the list. Returns (parts, prerelease-or-None)."""
-    s = s.strip().lstrip("v")
+    s = s.strip().lstrip("v").split("+", 1)[0]  # build metadata may hold a "-" too
     pre = None
     if "-" in s:
         s, pre = s.split("-", 1)
-    s = s.split("+", 1)[0]
     parts = []
     for p in s.split(".") if s else []:
         if p in ("x", "X", "*"):

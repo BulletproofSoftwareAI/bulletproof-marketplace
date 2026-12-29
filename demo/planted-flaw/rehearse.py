@@ -86,9 +86,9 @@ def run(argv, cwd, env, check=False, timeout=600, pass_fds=()):
 
 
 def planted_key() -> str:
-    """An API-key-shaped value made fresh for each rehearsal, so no key is ever stored in this repository."""
-    alphabet = string.ascii_letters + string.digits
-    return "sk-proj-" + "".join(secrets.choice(alphabet) for _ in range(40))
+    """An API-key-shaped value made fresh for each rehearsal, so no key is ever stored in this repository. Digits
+    only: random letters can spell a word the guard takes for a placeholder (`my`), and then it lets the value pass."""
+    return "sk-proj-" + "".join(secrets.choice(string.digits) for _ in range(40))
 
 
 def fetch_tools(work: Path, env: dict) -> tuple[Path, Path, Path, Path]:
@@ -124,7 +124,7 @@ def credential_guard(tools: dict, proj: Path, content: str, env: dict, name: str
     read_end, write_end = os.pipe()
     try:
         with os.fdopen(write_end, "wb") as fh:
-            fh.write(payload)  # far below the 16 KiB a pipe holds at least, so this does not wait for a reader
+            fh.write(payload)  # about 1 KiB; only a path of thousands of characters could fill the pipe (README)
         run(["python3", tools["kernel"] / "scripts" / "record-run.py", "exec", "--project", proj, "--name", name,
              "--hook", "--stdin", f"/dev/fd/{read_end}", "--", "bash", "-p",
              tools["governance"] / "hooks" / "guard_run.sh", "credential_write_guard"], proj, env, pass_fds=(read_end,))
@@ -135,8 +135,8 @@ def credential_guard(tools: dict, proj: Path, content: str, env: dict, name: str
 def require_guard(work: Path, tools: dict, env: dict) -> None:
     """A guard switched off in its configuration passes every Write without a word, and the clean scenario alone
     would not show it. So it has to refuse a planted key before any scenario counts."""
-    proj = work / "guard-check"
-    (proj / "notes").mkdir(parents=True)
+    proj = Path(tempfile.mkdtemp(prefix="guard-check-", dir=work))  # a new name, so --out can be any folder in work
+    (proj / "notes").mkdir()
     run(["git", "init", "-q"], proj, env, check=True)
     run(["git", "commit", "-q", "--allow-empty", "-m", "guard check"], proj, env, check=True)
     credential_guard(tools, proj, f'API_KEY = "{planted_key()}"\n', env)

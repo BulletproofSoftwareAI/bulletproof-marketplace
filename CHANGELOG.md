@@ -5,7 +5,8 @@
 - `demo/planted-flaw/rehearse.py` first checks that the credential guard refuses a planted key, and stops with exit 2 if it does not. Before,
   `--scenario clean` alone went as expected with the guard switched off.
 - The planted key goes to the guard through a pipe, so a rehearsal that is stopped leaves no file with it.
-- Any entry of the `--require-complete` report that is not an `incomplete` finding now counts against a scenario, also one that is not an object.
+- In a scenario that expects a refusal, an entry of the `--require-complete` report that is not an object now counts against it, as any finding
+  other than `incomplete` did before. The `clean` scenario is judged by the exit code and `ok` alone.
 - The rehearsal sets `PYTHONDONTWRITEBYTECODE` for the tools it runs. A guard started with `python3 -I` ignores it.
 
 ## 2026-12-28: signature check for the pinned release, and a correction

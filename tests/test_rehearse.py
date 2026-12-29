@@ -51,9 +51,11 @@ class Judge(unittest.TestCase):
 
 
 class CredentialGuard(unittest.TestCase):
-    def ask(self, decision):
+    def ask(self, decision, taken=()):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
+            for folder in taken:
+                (work / folder).mkdir(parents=True)
             (work / "kernel" / "scripts").mkdir(parents=True)
             (work / "kernel" / "scripts" / "record-run.py").write_text(RECORDER % decision)
             env = {"PATH": os.environ["PATH"], "HOME": tmp, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
@@ -73,6 +75,16 @@ class CredentialGuard(unittest.TestCase):
     def test_a_guard_that_lets_it_pass_stops_the_rehearsal(self):
         with self.assertRaisesRegex(rh.RehearsalError, "did not refuse a planted key"):
             self.ask("None")
+
+    def test_an_output_folder_with_the_name_of_the_check_is_no_clash(self):
+        self.ask("'deny'", taken=("guard-check/notes",))
+        self.assertTrue(self.record["planted"])
+
+    def test_the_planted_key_can_spell_no_placeholder(self):
+        keys = {rh.planted_key() for _ in range(5000)}
+        self.assertEqual(len(keys), 5000)
+        for key in keys:
+            self.assertRegex(key, r"\Ask-proj-[0-9]{40}\Z")
 
     def test_the_planted_key_is_in_no_file(self):
         self.ask("'deny'")

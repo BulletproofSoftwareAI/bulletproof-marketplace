@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30: docs-portal 0.2.12
+
+- **docs-portal `v0.2.12`** @ `65bf61e`. The pages have a dark theme that follows the system's setting; a page that frames them on the same
+  origin can set `data-theme` instead. New: `GET /health` in the `health/v1` shape, which the catalog now names. `/healthz` is unchanged.
+  Nothing to do when you update.
+- **agent-economics:** its entry now lists `health/v1`, which `v1.2.0` serves. The pinned release is unchanged.
+
 ## 2026-12-29: conductor-kernel 0.7.1
 
 - **conductor-kernel `0.7.1`** @ `0373c29`. A status page that runs as another user can see whether a run is paused at its token cap: a run

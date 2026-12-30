@@ -444,10 +444,13 @@
       ],
       "health": {
         "path": "/health",
-        "port": 8097
+        "port": 8097,
+        "contract": "health/v1"
       },
       "contracts": {
-        "provides": [],
+        "provides": [
+          "health/v1"
+        ],
         "consumes": []
       },
       "optional_links": [
@@ -488,11 +491,14 @@
         }
       ],
       "health": {
-        "path": "/healthz",
-        "port": 8094
+        "path": "/health",
+        "port": 8094,
+        "contract": "health/v1"
       },
       "contracts": {
-        "provides": [],
+        "provides": [
+          "health/v1"
+        ],
         "consumes": []
       }
     },

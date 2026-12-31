@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-30: memory 3.6.0 and compliance 0.5.0
+
+- **memory `v3.6.0`** @ `20ed160`. The dashboard has a dark theme that follows the system's setting. Small faults in answers, pages and
+  workflows are corrected. Import the workflow files again after the update; the stores are not changed. From a version before 3.4.2, read
+  the notes of 3.4.2 too.
+- **compliance-server and the plugin bulletproof-compliance `v0.5.0`** @ `5fa8eb4`. A page on the same origin that frames the portal can pass
+  on its own light or dark choice. `bpc controls --framework` prints whole requirement texts. `bpc laws --check` reads only regular files of
+  the project, up to 5 MiB; a symbolic link that leads out of the project, a broken link and a named pipe are now errors.
+
 ## 2026-12-30: docs-portal 0.2.12
 
 - **docs-portal `v0.2.12`** @ `65bf61e`. The pages have a dark theme that follows the system's setting; a page that frames them on the same

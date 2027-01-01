@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31: agent-economics 1.2.1
+
+- **agent-economics `v1.2.1`** @ `4681dc1`. Security: `ws` 8.23.4, the library behind the live metrics feed, corrects CVE-2026-162250 and
+  CVE-2026-162251 (both HIGH). Audit events sent again from the spool carry their time as an ISO time. The release's own `compose.yaml` still
+  names the 1.2.0 images; to run the corrected library, use the 1.2.1 images pinned here.
+
 ## 2026-12-30: memory 3.6.0 and compliance 0.5.0
 
 - **memory `v3.6.0`** @ `20ed160`. The dashboard has a dark theme that follows the system's setting. Small faults in answers, pages and

@@ -3,7 +3,8 @@
 ## 2027-01-01: memory 4.0.0
 
 - **memory `v4.0.0`** @ `839f5a4`. Breaking: without an access policy file and without `BPM_ACCESS_DEFAULT`, the assistant's session may
-  read and store, no longer delete, verify or search all projects at once. To keep every grant, put `BPM_ACCESS_DEFAULT=admin` in `.env`
+  only read and write. Refused are, among others, deleting, bulk edits, verifying, decisions on held memories and storing into the project
+  `global`; the release notes of 4.0.0 have the full list. To keep every grant, put `BPM_ACCESS_DEFAULT=admin` in `.env`
   before the update; a server that an MCP client starts itself takes it from the `env` of that client's configuration. The dashboard, the
   workflows and the governance bridge are not affected. Import the workflow files again after the update; the stores are not changed. From
   a version before 3.4.2, read the notes of 3.4.2 too. The release's own `docker-compose.yml` on the tag still names the 3.6.0 images; use

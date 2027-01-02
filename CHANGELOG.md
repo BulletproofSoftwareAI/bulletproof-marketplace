@@ -1,5 +1,46 @@
 # Changelog
 
+## 2027-01-02: agent-economics 2.0.0 and governance 0.9.0
+
+Read the part about upgrading in each tool's changelog first. agent-economics 2.0.0 removes routes, settings and exports.
+
+- **agent-economics `v2.0.0`** @ `afef34e`. An agent can have a monthly limit that is checked before a call, for callers that ask, and a
+  budget threshold sends one alert per month.
+  - **Back up, then run the migrations before you start the new version.** Migration 014 adds two tables and a column and drops the view
+    `daily_cost_summary`. A view or function of your own that depends on that view stops the migration; nothing is lost then. The tool's
+    changelog has the commands, with a check for such objects. Functions that name the view only in their text, and reports outside the
+    database, do not stop the migration and fail afterwards.
+  - The `compose.yaml` in the 2.0.0 tag still starts 1.2.1. Use the one on `main`, the release file
+    `bulletproof-agent-economics-docker-compose.yml`, or the images pinned here.
+  - Newly refused: `PUT /economics/projects/:id/budget` accepts `cap_cents` only. `period_type`, `inheritance_strategy`, `agent_weights`,
+    `threshold_*_pct`, `alert_channels` and the channel addresses get 400. They were stored and never applied.
+  - Removed: `POST /economics/routing/override`, `GET /economics/roi/:feature_id`, `GET /economics/cache/stats`, the `cache_savings`
+    message and audit event, `total_savings_cents` in chargeback reports, `cache_hit_rate` in `GET /economics/live` and the withdrawn
+    budget fields in `GET /economics/projects/:id/budget`.
+  - `threshold_action` in `budget_update` messages and the audit events for thresholds now come once per threshold and month, and
+    `DOWNGRADE` is now `WARN`. `project_id` is missing in messages about an agent's limit. A project already over a threshold gets this
+    month's alerts with its next cost event.
+  - A limit for an agent that is already in `budget_configs` applies from now on to callers that ask.
+  - No longer read: `QDRANT_URL`, `OLLAMA_URL`, `CACHE_TTL_*`, `CACHE_SEMANTIC_SIMILARITY_THRESHOLD`, `ROI_*` and `ALERT_*`.
+  - If you import the package as a library, several methods and exports are gone or fail with a `TypeError`, and `checkBudget()` also needs
+    Postgres with migration 014. Read "Removed from the library" in its changelog.
+  - To go back to 1.2.1, no restore is needed: stop the API and start the compose file you kept from before the upgrade. A file copied at
+    the 1.2.1 tag starts 1.2.0. Limits per agent and the new alerts stop then.
+- **governance `governance--v0.9.0`** @ `12046c7`. An approval of the install gate is good for one run; before, the approved command passed
+  again until the request expired. If you run an approved command again, expect to be asked again. The session's own account can delete the
+  notes of used approvals, so this does not stop a session that sets out to reuse one within the 8 minutes.
+  - A request for an install command that is open during the update is asked again.
+  - **With a policy directory (`GOVERNANCE_POLICY_DIR`), the memory and threat checks ignore `OLLAMA_URL`**; the completion gate still reads
+    it. Write the address into `ollama_url` of that directory's `security-config.yaml` before you update; otherwise these checks ask
+    `http://localhost:11434`. They also ignore proxy and certificate settings from the environment, so an Ollama behind a proxy or with a
+    private certificate authority cannot be used with a policy directory.
+  - If you run copies of the guards outside the plugin, replace `install_gate_guard.py` and `web_approval.py` together. The new gate beside
+    an older `web_approval.py` refuses every command that needs an approval. Replace root-owned copies of the Telegram approver, of
+    `web_approval.py` or of the whole plugin with this release too.
+  - The `requests/` folder of the approvals directory and `requests/used/` must be on a file system with hard links; where such a folder
+    cannot be used, the command is refused.
+  - `telegram_approval.py await` ignores a request sent before it started. Send a new request first.
+
 ## 2027-01-01: event-router 1.5.0, docs-portal 0.3.0, runtime-security 2.3.0 and process-knowledge-mcp 1.0.10
 
 Read the "Upgrade" section of the first three in each tool's changelog first. The same in these three:

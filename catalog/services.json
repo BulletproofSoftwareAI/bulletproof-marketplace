@@ -182,13 +182,13 @@
       "title": "Event router",
       "description": "Event bus with a dead-letter queue.",
       "repo": "BulletproofSoftwareAI/bulletproof-event-router",
-      "ref": "v1.4.0",
-      "commit": "45f5a1a2573d8092d47108349353301e4482f473",
-      "version": "1.4.0",
+      "ref": "v1.5.0",
+      "commit": "6c43be0e8a490a4550c9a03fff83a4f88fbc9f39",
+      "version": "1.5.0",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-event-router:1.4.0",
-          "digest": "sha256:ec31292de672b15c8830b07032f0f8862ccf8073bb2eb16ae9635e8dcbcd9cde"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-event-router:1.5.0",
+          "digest": "sha256:024826a89c3ca3350ccea288205ec1dc580afd2920c35703739fc75e11fcf60c"
         }
       ],
       "signer": {
@@ -369,13 +369,13 @@
       "title": "Runtime security",
       "description": "Agent identity, behaviour monitoring, SOC 2 evidence.",
       "repo": "BulletproofSoftwareAI/bulletproof-runtime-security",
-      "ref": "v2.2.0",
-      "commit": "94441c67b9757780f89cd3492bf366eb3d2e1df5",
-      "version": "2.2.0",
+      "ref": "v2.3.0",
+      "commit": "6063dc62c1421ab3e2a7f82bc3ff632a9568edd1",
+      "version": "2.3.0",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-runtime-security:2.2.0",
-          "digest": "sha256:e7759ad45483f4ef9877e17aa9734cb1904eab15e361cb724f5c09e50e1b2994"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-runtime-security:2.3.0",
+          "digest": "sha256:2258ea04d04d95d409d56cb332916cd50e10a23d822baaae75b25daa4b46e7f0"
         }
       ],
       "signer": {
@@ -469,13 +469,13 @@
       "title": "Docs portal",
       "description": "Browse and PDF-export project documentation.",
       "repo": "BulletproofSoftwareAI/bulletproof-docs-portal",
-      "ref": "v0.2.12",
-      "commit": "65bf61ecb7bfb1780a46e1b585c93e6ed384da5f",
-      "version": "0.2.12",
+      "ref": "v0.3.0",
+      "commit": "9fb11976315fe1394e4727d4392872e144764363",
+      "version": "0.3.0",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-docs-portal:0.2.12",
-          "digest": "sha256:64ee70cd5bbce137bd59113778a1b02ebc7f9cc12485a71070d34edbe4cc90b6"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-docs-portal:0.3.0",
+          "digest": "sha256:f5a8901ce822b3519cae246fc996f3958151754cd6663d2765d2fd5ddeef0763"
         }
       ],
       "signer": {
@@ -547,13 +547,13 @@
       "title": "Process knowledge",
       "description": "MCP server over a process-knowledge collection (stdio; no port).",
       "repo": "BulletproofSoftwareAI/bulletproof-process-knowledge-mcp",
-      "ref": "v1.0.9",
-      "commit": "1dc8b1d8f8e7bda8a7c110b4979341f856a7ed66",
-      "version": "1.0.9",
+      "ref": "v1.0.10",
+      "commit": "1dd2fdf0c3f45fae62c4c2dae674cdaa9b661e01",
+      "version": "1.0.10",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-process-knowledge-mcp:1.0.9",
-          "digest": "sha256:774065acf8a6a5c5b96fd79377c30f6bcaceb5b53f6962804cc473d8c50c9db5"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-process-knowledge-mcp:1.0.10",
+          "digest": "sha256:a0a42f4061558aa081dcee9f705abdde427d1dcad93eca1854d9d70719023f89"
         }
       ],
       "signer": {

@@ -8,7 +8,10 @@ Read the part about upgrading in each tool's changelog first. agent-economics 2.
   budget threshold sends one alert per month.
   - **Back up, then run the migrations before you start the new version.** Migration 014 adds two tables and a column and drops the view
     `daily_cost_summary`. A view or function of your own that depends on that view stops the migration; nothing is lost then. The tool's
-    changelog has the commands, with a check for such objects.
+    changelog has the commands, with a check for such objects. Functions that name the view only in their text, and reports outside the
+    database, do not stop the migration and fail afterwards.
+  - The `compose.yaml` in the 2.0.0 tag still starts 1.2.1. Use the one on `main`, the release file
+    `bulletproof-agent-economics-docker-compose.yml`, or the images pinned here.
   - Newly refused: `PUT /economics/projects/:id/budget` accepts `cap_cents` only. `period_type`, `inheritance_strategy`, `agent_weights`,
     `threshold_*_pct`, `alert_channels` and the channel addresses get 400. They were stored and never applied.
   - Removed: `POST /economics/routing/override`, `GET /economics/roi/:feature_id`, `GET /economics/cache/stats`, the `cache_savings`
@@ -27,8 +30,10 @@ Read the part about upgrading in each tool's changelog first. agent-economics 2.
   again until the request expired. If you run an approved command again, expect to be asked again. The session's own account can delete the
   notes of used approvals, so this does not stop a session that sets out to reuse one within the 8 minutes.
   - A request for an install command that is open during the update is asked again.
-  - **With a policy directory (`GOVERNANCE_POLICY_DIR`), `OLLAMA_URL` is ignored.** Write the address into `ollama_url` of that directory's
-    `security-config.yaml` before you update; otherwise the memory and threat checks ask `http://localhost:11434`.
+  - **With a policy directory (`GOVERNANCE_POLICY_DIR`), the memory and threat checks ignore `OLLAMA_URL`**; the completion gate still reads
+    it. Write the address into `ollama_url` of that directory's `security-config.yaml` before you update; otherwise these checks ask
+    `http://localhost:11434`. They also ignore proxy and certificate settings from the environment, so an Ollama behind a proxy or with a
+    private certificate authority cannot be used with a policy directory.
   - If you run copies of the guards outside the plugin, replace `install_gate_guard.py` and `web_approval.py` together. The new gate beside
     an older `web_approval.py` refuses every command that needs an approval. Replace root-owned copies of the Telegram approver, of
     `web_approval.py` or of the whole plugin with this release too.

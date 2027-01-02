@@ -4,17 +4,20 @@
 
 Read the entry for the new version in each tool's changelog first. What needs your attention:
 
-- **conductor-kernel `0.7.2`** @ `969deb2` and **conductor-dev `1.13.1`** @ `89aff73`. Update both together, the kernel first. The texts no longer
-  suggest that a person's approval is checked where it is not. A spec-alignment review with a MEDIUM or higher finding is DRIFT; a run that
-  is in Phase 2 during the update may be asked for that review once.
+- **conductor-kernel `0.7.2`** @ `969deb2` and **conductor-dev `1.13.1`** @ `89aff73`. Update both together, the kernel first: with only one of
+  them updated, STANDARD and MAJOR runs stop at Phase 2. A spec-alignment review with a MEDIUM or higher finding is DRIFT; a run that is in
+  Phase 2 during the update may be asked for that review once. In an unattended headless run the main session can no longer continue an
+  agent with `SendMessage`; it starts a fresh one. The texts of conductor-dev no longer suggest that a person's approval is checked; none is.
 - **event-router `v1.4.0`** @ `45f5a1a`. It no longer starts without a `taxonomy.yaml` that lists categories. Check the file in
   `EVENTS_DIR` before the update.
-- **a2a-gateway `v1.5.0`** @ `03862bd`. The rate limit also counts per API key, by default 300 requests a minute. Set
-  `RATE_LIMIT_KEY_RPM` higher if one key sends more.
-- **markdown-for-agents `v1.3.0`** @ `12dc32a`. A misspelled or blank injection setting keeps the protection on. Compose now
-  takes the settings in `.env.example` from the shell or `.env`, so a value that was ignored there until now takes effect.
-- **runtime-security `v2.2.0`** @ `94441c6`. A session `scope` nested more than 500 levels deep is refused. A failed write to the
-  audit mirror is repeated for every event.
+- **a2a-gateway `v1.5.0`** @ `03862bd`. The rate limit also counts per API key, by default five times `RATE_LIMIT_RPM` (300 requests a minute
+  if you have not changed that). Set `RATE_LIMIT_KEY_RPM` higher if one key sends more.
+- **markdown-for-agents `v1.3.0`** @ `12dc32a`. In the 1.3.0 image a misspelled or blank `INJECTION_DETECTION` or `INJECTION_ENVELOPE` keeps the
+  protection on. **With the release's `docker-compose.yml`, check the spelling first:** it now takes these settings from the shell or `.env`
+  but still starts the 1.2.1 image, where a misspelled value switches the protection off without a message. Leave the setting out to keep
+  the protection on, or use the image pinned here. Other settings in `.env.example` that were ignored there until now take effect too.
+- **runtime-security `v2.2.0`** @ `94441c6`. A session `scope` nested more than 500 levels deep is refused. A failed write to the audit mirror is
+  repeated for every stored event, so an event deleted only from the mirror comes back; delete it from `forensic_events` as well.
 - **metrics-engine `v1.5.0`** @ `0e66cd8`. New: `GET /api/rollups` reads the daily totals. The `PRICING_*` settings, which had no
   effect, are gone.
 - **compliance-server and the plugin bulletproof-compliance `v0.5.1`** @ `d85f5bd`. Clear messages for lost or damaged ledger

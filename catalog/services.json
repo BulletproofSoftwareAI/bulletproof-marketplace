@@ -222,13 +222,13 @@
       "title": "Metrics engine",
       "description": "Outcome metrics and predictive scaling from events.",
       "repo": "BulletproofSoftwareAI/bulletproof-metrics-engine",
-      "ref": "v1.5.0",
-      "commit": "0e66cd8beaef990659d127632854a32b6cade409",
-      "version": "1.5.0",
+      "ref": "v1.6.0",
+      "commit": "7d2da1691e2190d2f86ba583eea91daa8ff0c864",
+      "version": "1.6.0",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-metrics-engine:1.5.0",
-          "digest": "sha256:56a9d91ec6d1c347324a7dac1e20203d5671d64afa5ddb06185637494f0fcade"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-metrics-engine:1.6.0",
+          "digest": "sha256:d84723258fee08e0c2afba7d3c4aa961b12c797704037c299b5e1e4fb7fc862c"
         }
       ],
       "signer": {
@@ -272,13 +272,13 @@
       "title": "A2A gateway",
       "description": "Authenticated, audited agent-to-agent calls.",
       "repo": "BulletproofSoftwareAI/bulletproof-a2a-gateway",
-      "ref": "v1.5.0",
-      "commit": "03862bda660503a46b879547cfc9756bbf749d70",
-      "version": "1.5.0",
+      "ref": "v1.5.1",
+      "commit": "0281a93a342f9cbb9575538cbf4272e49688fec3",
+      "version": "1.5.1",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-a2a-gateway:1.5.0",
-          "digest": "sha256:7b3e9fd34f0e4737f227792400c3adf0f3088d4d5c99fcf7d6c7477ed18747d0"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-a2a-gateway:1.5.1",
+          "digest": "sha256:07c05359bb607b985143f2f57a5e2f2a262cf5bf20f76a5d10552369a41f1869"
         }
       ],
       "signer": {
@@ -330,13 +330,13 @@
       "title": "Markdown for agents",
       "description": "Turns web pages and documents into clean Markdown.",
       "repo": "BulletproofSoftwareAI/bulletproof-markdown-for-agents",
-      "ref": "v1.3.0",
-      "commit": "12dc32a95175c7f4a533dbfd1885ee1c9fbd0b35",
-      "version": "1.3.0",
+      "ref": "v1.3.1",
+      "commit": "658449341645b1396f00edba2c2abc9201c2decf",
+      "version": "1.3.1",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-markdown-for-agents:1.3.0",
-          "digest": "sha256:30db88bee78d360dfd0020e6ac1c495b26aaee3b39c534110478db0a610819c0"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-markdown-for-agents:1.3.1",
+          "digest": "sha256:caa53b0f999815d1330e7e5ac795d978361488a1d16f1e3f067e27006105ccac"
         }
       ],
       "signer": {

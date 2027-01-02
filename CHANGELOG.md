@@ -33,8 +33,11 @@
     a day after it was marked, unless it was reinforced or pinned. Make a backup before you switch it on. Memories are not affected. The
     `decay` operation of the `stigmergy` tool follows the setting too.
   - **Weak trails can still be deleted while the setting is off.** The n8n decay, the upkeep job `decay_trails` and the tool `stigmergy_decay`
-    do not read it. The import above switches the n8n decay on; it deletes a weak trail a day after it was marked. To keep a trail, set
-    `pinned: true` on it in the collection `pheromone_trails`.
+    do not read it. The import above switches the n8n decay on. It and `decay_trails` mark a weak trail first, delete it a day later and leave
+    a trail with `pinned: true` in the collection `pheromone_trails`.
+  - **A pin does not protect from `stigmergy_decay`.** That tool reads up to 1000 trails, lowers `strength` by the rate the caller gives and
+    deletes at once what is then below 0.1. It ignores marks and `pheromone_strength`, and counts a missing `strength` as 1.0. It needs the
+    `bulk` grant, which a session does not have by default.
   - The four workflows with corrections are `memory-stigmergy-decay-daily-4am.json`, `memory-tier-transfer-daily-330am.json`,
     `memory-hippocampal-consolidation-daily-3am.json` and `memory-contradiction-check-daily-100am.json`. Tier transfer and consolidation then
     copy up to 100 and 500 more memories each night until they have caught up; they delete no original. Without team mode both look at 10,000
@@ -46,10 +49,11 @@
   - **`BPM_WORKFLOW_KEY` now works without team mode,** where the server answered 409 before. It opens the workflows' calls, `/memory/move`,
     `/memory/derive` and the tool `contradiction_check` for the memories without an owner. Without a scheduler and without team mode, leave it
     empty.
-  - With that key a scheduler can call the new upkeep and snapshot calls; nothing of this runs unless it is called. Give each job to n8n or
-    to the scheduler, not to both. **The job `expire_cold` deletes cold memories past their retention, which is new;** try it with
-    `dry_run: true` first. A snapshot lies on the same disk and is not a backup, and deleted memories stay readable in it. If something else
-    keeps removing snapshots, the sets grow without an end. With Qdrant before 1.20, do not run a backup at the same time as a snapshot.
+  - With that key a scheduler can call the new upkeep and snapshot calls; nothing of this runs unless it is called. With `BPM_SHARED_ONLY`
+    they all answer 403. Give each job to n8n or to the scheduler, not to both. **The job `expire_cold` deletes cold memories past their
+    retention, which is new;** try it with `dry_run: true` first. A snapshot lies on the same disk and is not a backup, and deleted memories
+    stay readable in it. If something else keeps removing snapshots, the sets grow without an end. With Qdrant before 1.20, do not run a
+    backup at the same time as a snapshot.
   - `DASHBOARD_TRUSTED_HEADER_SECRET_FILE` is new and unset by default; the trusted-header sign-in then works as before, and every process
     that reaches the dashboard from loopback is trusted. **Let the front door send the secret as `X-Dashboard-Proxy-Secret` before you set
     it,** or nobody can sign in there. The dashboard does not start when the secret is not 32 to 512 printable characters without a
@@ -63,13 +67,15 @@
   - **Way back to 4.1.0:** first finish any unfinished delete of a memory that contains one of the server's own credentials; 4.1.0 cannot.
     Then run the commands above with `v=v4.1.0`, the backup and the workflow import included. The database schema is the same, and 4.1.0 reads
     the memories that 4.2.0 wrote.
-    - **4.1.0 deletes weak trails,** 24 hours after its start and at every `decay` call of the `stigmergy` tool: those below 0.1 among the first
-      500. It ignores `BPM_TRAIL_DECAY_DELETES`, the mark and a pin, and counts a trail that has only `strength` as 0. No setting of 4.1.0
+    - **4.1.0 deletes weak trails,** every 24 hours after its start and at every `decay` call of the `stigmergy` tool: those below 0.1 among the
+      first 500. It ignores `BPM_TRAIL_DECAY_DELETES`, the mark and a pin, and counts a trail that has only `strength` as 0. No setting of 4.1.0
       stops that. The backup made before going back has these trails. To get them back, upgrade to 4.2.0 again and restore it then; a
       restore replaces everything that is stored.
-    - **Its n8n decay deletes trails too, at once and without marking them first.** The workflow import brings it back and switches it on. Every
-      day at 4:00 in n8n's time zone it reads at most 200 trails, multiplies `strength` by 0.95 and deletes those that are then below 0.1,
-      pinned ones included. It does not read `pheromone_strength`: a trail without `strength` counts as 1.0 and gets the field with 0.95.
+    - **Its n8n decay deletes trails too, at once and without marking them first.** The workflow import switches it on. To prevent that, switch
+      off "Memory: Stigmergy Decay (Daily 4AM)" in n8n right after the import. Every day at 4:00 in n8n's time zone it reads at most 200
+      trails, multiplies `strength` by 0.95 and deletes those that are then below 0.1, pinned ones included. A trail without `strength` counts
+      as 1.0 at first and is deleted on the 45th run that reads it, even if it was reinforced meanwhile.
+    - Its tool `stigmergy_decay` deletes trails as in 4.2.0, pinned ones included.
     - Its tier transfer and consolidation start again with the same first memories every night; they delete no original.
     - Without team mode it answers 409 to `BPM_WORKFLOW_KEY`. The upkeep and snapshot calls and `forget-by-id-cli.js` are gone. Snapshots that
       were made stay on the disk, and nothing removes the old ones.

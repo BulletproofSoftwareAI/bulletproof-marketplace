@@ -1,5 +1,82 @@
 # Changelog
 
+## 2027-01-02: memory 4.2.0
+
+- **memory `v4.2.0`** @ `3f01e05`. Read "Before you upgrade" in its changelog first. A scheduler can have the server do the routine upkeep, and
+  a session without the `all_projects` grant searches one project only. From 4.0.0, read the entry for 4.1.0 below too.
+  - **Back up first, then import the workflows again.** From the checkout; on macOS write `shasum -a 256 -c` for `sha256sum -c`:
+
+    ```bash
+    bash init/backup.sh
+    v=v4.2.0
+    git checkout -- docker-compose.yml   # discards your own edits to this file: make them again after the mv
+    git fetch --tags origin
+    git checkout "$v"
+    base=https://github.com/BulletproofSoftwareAI/bulletproof-memory/releases/download/$v
+    curl -fsSLO "$base/bulletproof-memory-docker-compose.yml"
+    curl -fsSLO "$base/bulletproof-memory-docker-compose.yml.sha256"
+    # If this prints FAILED, stop here.
+    sha256sum -c bulletproof-memory-docker-compose.yml.sha256 &&
+      mv bulletproof-memory-docker-compose.yml docker-compose.yml
+    docker compose pull
+    docker compose up -d
+    ( set -a; . ./.env; set +a; bash init/run-init.sh )
+    bash packages/mcp-server/db/apply-schema.sh --compose
+    bash workflows/import-workflows.sh   # also switches on workflows that you had turned off by hand
+    docker compose restart n8n
+    ```
+
+  - The repository's `docker-compose.yml` on the tag still starts the 4.1.0 images. The commands above fetch the release file
+    `bulletproof-memory-docker-compose.yml`, which starts the images pinned here.
+  - **The server's own daily decay deletes no pheromone trail any more unless `BPM_TRAIL_DECAY_DELETES=on`.** The default is off: it lets all
+    trails fade, marks those below 0.1 and logs how many it would delete, so the number of stored trails can grow. With `on`, a weak trail goes
+    a day after it was marked, unless it was reinforced or pinned. Make a backup before you switch it on. Memories are not affected. The
+    `decay` operation of the `stigmergy` tool follows the setting too.
+  - **Weak trails can still be deleted while the setting is off.** The n8n decay, the upkeep job `decay_trails` and the tool `stigmergy_decay`
+    do not read it. The import above switches the n8n decay on; it deletes a weak trail a day after it was marked. To keep a trail, set
+    `pinned: true` on it in the collection `pheromone_trails`.
+  - The four workflows with corrections are `memory-stigmergy-decay-daily-4am.json`, `memory-tier-transfer-daily-330am.json`,
+    `memory-hippocampal-consolidation-daily-3am.json` and `memory-contradiction-check-daily-100am.json`. Tier transfer and consolidation then
+    copy up to 100 and 500 more memories each night until they have caught up; they delete no original. Without team mode both look at 10,000
+    memories at most, and the n8n decay reads 200 trails at most.
+  - **Newly refused, and narrower:** without the `all_projects` grant, which a session does not have by default (`BPM_ACCESS_DEFAULT=agent`),
+    `sessions_search` and `sessions_list` refuse the `project` `/`. Any other `project` is exactly one working directory, without the
+    folders below it, and the search of `memory_forget` finds only the session's project and `global`. To keep the wider search, give the
+    grant in a policy file or use `BPM_ACCESS_DEFAULT=admin`, which is every grant.
+  - **`BPM_WORKFLOW_KEY` now works without team mode,** where the server answered 409 before. It opens the workflows' calls, `/memory/move`,
+    `/memory/derive` and the tool `contradiction_check` for the memories without an owner. Without a scheduler and without team mode, leave it
+    empty.
+  - With that key a scheduler can call the new upkeep and snapshot calls; nothing of this runs unless it is called. Give each job to n8n or
+    to the scheduler, not to both. **The job `expire_cold` deletes cold memories past their retention, which is new;** try it with
+    `dry_run: true` first. A snapshot lies on the same disk and is not a backup, and deleted memories stay readable in it. If something else
+    keeps removing snapshots, the sets grow without an end. With Qdrant before 1.20, do not run a backup at the same time as a snapshot.
+  - `DASHBOARD_TRUSTED_HEADER_SECRET_FILE` is new and unset by default; the trusted-header sign-in then works as before, and every process
+    that reaches the dashboard from loopback is trusted. **Let the front door send the secret as `X-Dashboard-Proxy-Secret` before you set
+    it,** or nobody can sign in there. The dashboard does not start when the secret is not 32 to 512 printable characters without a
+    space, when `DASHBOARD_TRUSTED_HEADER_FILE` is missing, or when the secret itself is in the environment as
+    `DASHBOARD_TRUSTED_HEADER_SECRET`.
+  - A new command, `forget-by-id-cli.js`, deletes a memory that contains one of the server's own credentials. With `--confirm` it cannot be
+    undone, and it deletes any memory by its id, whoever it belongs to. It does not reach session transcripts, backups or snapshots, among
+    others, so replace the credential too.
+  - The audit log has two new actions, `workflow_upkeep` and `workflow_snapshot`. In the source tree, `tests/feature-self-test.test.ts` now
+    runs only with `SELF_TEST_LIVE=1`; it writes into a real Qdrant.
+  - **Way back to 4.1.0:** first finish any unfinished delete of a memory that contains one of the server's own credentials; 4.1.0 cannot.
+    Then run the commands above with `v=v4.1.0`, the backup and the workflow import included. The database schema is the same, and 4.1.0 reads
+    the memories that 4.2.0 wrote.
+    - **4.1.0 deletes weak trails,** 24 hours after its start and at every `decay` call of the `stigmergy` tool: those below 0.1 among the first
+      500. It ignores `BPM_TRAIL_DECAY_DELETES`, the mark and a pin, and counts a trail that has only `strength` as 0. No setting of 4.1.0
+      stops that. The backup made before going back has these trails. To get them back, upgrade to 4.2.0 again and restore it then; a
+      restore replaces everything that is stored.
+    - **Its n8n decay deletes trails too, at once and without marking them first.** The workflow import brings it back and switches it on. Every
+      day at 4:00 in n8n's time zone it reads at most 200 trails, multiplies `strength` by 0.95 and deletes those that are then below 0.1,
+      pinned ones included. It does not read `pheromone_strength`: a trail without `strength` counts as 1.0 and gets the field with 0.95. This
+      comes from reading the 4.1.0 workflow file; the release notes of 4.2.0 do not mention it.
+    - Its tier transfer and consolidation start again with the same first memories every night; they delete no original.
+    - Without team mode it answers 409 to `BPM_WORKFLOW_KEY`. The upkeep and snapshot calls and `forget-by-id-cli.js` are gone. Snapshots that
+      were made stay on the disk, and nothing removes the old ones.
+    - The wider project search is back. The dashboard ignores `DASHBOARD_TRUSTED_HEADER_SECRET_FILE` without a message, so every process that
+      reaches it from loopback is trusted again.
+
 ## 2027-01-02: conductor-kernel 0.8.0 and conductor-dev 1.14.0
 
 - **conductor-kernel `0.8.0`** @ `43254a8` and **conductor-dev `1.14.0`** @ `51e8842`. New workflows of the domain `dev` use

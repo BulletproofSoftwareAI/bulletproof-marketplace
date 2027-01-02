@@ -69,8 +69,7 @@
       restore replaces everything that is stored.
     - **Its n8n decay deletes trails too, at once and without marking them first.** The workflow import brings it back and switches it on. Every
       day at 4:00 in n8n's time zone it reads at most 200 trails, multiplies `strength` by 0.95 and deletes those that are then below 0.1,
-      pinned ones included. It does not read `pheromone_strength`: a trail without `strength` counts as 1.0 and gets the field with 0.95. This
-      comes from reading the 4.1.0 workflow file; the release notes of 4.2.0 do not mention it.
+      pinned ones included. It does not read `pheromone_strength`: a trail without `strength` counts as 1.0 and gets the field with 0.95.
     - Its tier transfer and consolidation start again with the same first memories every night; they delete no original.
     - Without team mode it answers 409 to `BPM_WORKFLOW_KEY`. The upkeep and snapshot calls and `forget-by-id-cli.js` are gone. Snapshots that
       were made stay on the disk, and nothing removes the old ones.

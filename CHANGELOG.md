@@ -29,9 +29,14 @@ What else needs your attention:
   - Newly refused: `POST /api/security/behavioral/sample` answers 400 when `session_id` was not issued to `agent_id`. Send the agent's own
     session or leave it out. The tool's changelog has a command that looks for such samples in your history; it sees only samples that
     raised an alarm, so an empty list is no proof.
-  - Under `GUARDIAN_AUTONOMY=fully_autonomous` (the default is `advisory`), tool-call samples can now suspend a session: from 10 times the
-    agent's usual rate, and never below 20 calls a minute. If ordinary work goes that high, set a higher `TOOL_ABUSE_MIN_RATE`; a value of 0
-    or less stops the service at start.
+  - Under `GUARDIAN_AUTONOMY=fully_autonomous` (the default is `advisory`), tool-call samples can now also suspend a session as tool abuse: from
+    10 times the agent's usual rate, and with the defaults never below 20 calls a minute. If ordinary work goes that high, set a higher
+    `TOOL_ABUSE_MIN_RATE`; a value of 0 or less stops the service at start. The behavioral anomaly check of earlier versions is unchanged and
+    has no such minimum: after a quiet baseline it can still suspend a session for a single call, whatever `TOOL_ABUSE_MIN_RATE` says.
+  - `POST /api/security/coordination/css` takes optional `session_a` and `session_b`, `.../tue` an optional `session_id`. A session that was
+    not issued to the named agent is a 400. Under `fully_autonomous`, a css score below `CSS_ISOLATION_THRESHOLD` suspends the sessions sent.
+    Without a session in the request, nothing is suspended, as before.
+  - Browser sign-in keeps its sessions in memory. Run one worker process; the image already does.
   - A session's state change now names why the guardian acted, for example `guardian:suspend: critical TOOL_ABUSE` instead of
     `guardian:suspend`. Adapt a rule that compares the whole `reason`.
   - Retention is off by default (`FORENSIC_DELETE_AFTER_DAYS=0`). A value that is not a whole number from 0 to 36500 stops the service at

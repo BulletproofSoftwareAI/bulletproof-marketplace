@@ -2,9 +2,8 @@
 
 ## 2027-01-02: conductor-kernel 0.8.0 and conductor-dev 1.14.0
 
-- **conductor-kernel `0.8.0`** @ `43254a8` and **conductor-dev `1.14.0`** @ `51e8842`. New workflows use process version 2: one design review
-  takes the place of two critic checkpoints and the request-versus-plan check, and the separate check of the security plan stays. A
-  workflow that is already running finishes under version 1, with all its gates.
+- **conductor-kernel `0.8.0`** @ `43254a8` and **conductor-dev `1.14.0`** @ `51e8842`. New workflows of the domain `dev` use
+  process version 2; other domains stay on version 1. A workflow that is already running finishes under version 1, with all its gates.
   - **Update both while no run is working, conductor-dev first.** This order is new; for 1.13.1 it was the kernel first. An installed
     conductor-dev 1.13.1 holds the kernel at 0.7.x.
 
@@ -17,12 +16,22 @@
 
   - **Until both are new, conductor-dev is disabled and its hooks check nothing.** Go on only when `claude plugin list` shows both as enabled
     and no mismatch. Then run `/reload-plugins` in any open session.
-  - In version 2 the release gate also checks the README's sections, the operation of the service and the logging rules. It runs the
-    start, health, backup, restore and stop commands of `.conductor/checks.json`. A project without a service states the reason.
+  - In version 2 one design review takes the place of two critic checkpoints and the request-versus-plan check; the separate check of the
+    security plan stays. It has at most two rounds and no repair round. **An unattended run ends if a CRITICAL or HIGH finding, or an
+    alignment finding above LOW, is still open after the second round.**
+  - In version 2 a STANDARD run has no separately accepted plan any more: one builder records its plan and then builds. The record is not an
+    approval. MINOR and MAJOR keep the accepted plan; at MINOR no hook checks it.
+  - In version 2 the release gate also checks the README's sections, the operation of the service and the logging rules. **A check that fails
+    or cannot be verified refuses the release**, unless an exception with a reason and a name covers it. A service needs
+    `docs/OPERATIONS.md` and, in `.conductor/checks.json`, the commands for start, health and stop, and with stored data also backup and
+    restore; the gate runs them. A project without a service gives the reason in `.conductor/design.json`; the gate refuses that reason when
+    the files show a service, for example a compose file, a Dockerfile with `EXPOSE` or a `start` script in `package.json`.
   - The gate check now takes the last recorded review by its position, not by its time, also in version 1. A run whose last recorded
     review failed is stopped, even if an earlier entry has a later clock time.
   - The audit database, its side files and the JSONL fallback file lose all access for group and others at the next write. A reader
-    that runs as another user, or through a group, must then run as the owner of the database.
+    that runs as another user, or through a group, must then run as the owner of the database. If the database is open to others and is
+    reached through a symbolic link, its mode stays and new events go to the fallback file instead; close the database itself, or readers
+    of it miss them.
   - Way back: first finish the runs of process version 2; 1.13.1 does not know that field and can stop them at the end of Phase 1, 2 or 3.
     Then install conductor-dev 1.13.1 and conductor-kernel 0.7.2 together. The commands are in conductor-dev's `docs/INSTALL.md`, "Way back
     to 1.13.1"; `claude plugin update` does not go back.

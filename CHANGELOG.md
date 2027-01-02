@@ -1,5 +1,58 @@
 # Changelog
 
+## 2027-01-01: event-router 1.5.0, docs-portal 0.3.0, runtime-security 2.3.0 and process-knowledge-mcp 1.0.10
+
+Read the "Upgrade" section of the first three in each tool's changelog first. The same in these three:
+
+- A person with a browser can sign in with the tool's token. The form is on after the update. A request without a token that asks for HTML
+  still gets 401, now with the form instead of JSON. To keep the JSON answer and have no browser sign-in, set `BROWSER_SIGNIN=0` in `.env`
+  before you start the new version.
+- The compose file in the repository still starts the previous version. Use the compose file attached to the release or the image pinned
+  here. The release file replaces your own, so carry over your changes to it.
+
+What else needs your attention:
+
+- **event-router `v1.5.0`** @ `6c43be0`. The dashboard page opens again; `GET /` answered 500 even with a valid token.
+  - Browser sign-in needs one process. If you start more than one worker, set `BROWSER_SIGNIN=0`.
+  - From 1.3.0 or older, check the event list first: the router does not start without one, nor when `categories:` is a YAML list
+    (`- session`) instead of names with a colon (`session:`).
+  - The database does not change. To go back to 1.4.0, start `docker-compose.yml` from the 1.5.0 tag; the one in the 1.4.0 tag starts 1.3.0.
+    1.4.0 has no sign-in, and its dashboard page answers 500.
+- **docs-portal `v0.3.0`** @ `9fb1197`. Two runtime dependencies are newer; an install from source has to install `requirements.txt`
+  again, also when it goes back.
+  - Browser sign-in needs one process. Run one worker, or set `BROWSER_SIGNIN=0` and keep several for clients that send the token in a header.
+  - An older `compose.yaml` does not pass `BROWSER_SIGNIN` on; the new one does.
+  - The portal stores nothing. To go back to 0.2.12, start `compose.yaml` from the 0.3.0 tag; the one in the 0.2.12 tag starts 0.2.11.
+    0.2.12 has no sign-in, so a browser again needs something that adds the header.
+- **runtime-security `v2.3.0`** @ `6063dc6`. Delivered events can be deleted after a period you choose, and a high rate of tool calls
+  is recorded as a threat.
+  - Newly refused: `POST /api/security/behavioral/sample` answers 400 when `session_id` was not issued to `agent_id`. Send the agent's own
+    session or leave it out. The tool's changelog has a command that looks for such samples in your history; it sees only samples that
+    raised an alarm, so an empty list is no proof.
+  - Under `GUARDIAN_AUTONOMY=fully_autonomous` (the default is `advisory`), tool-call samples can now also suspend a session as tool abuse: from
+    10 times the agent's usual rate, and with the defaults never below 20 calls a minute. If ordinary work goes that high, set a higher
+    `TOOL_ABUSE_MIN_RATE`; a value of 0 or less stops the service at start. The behavioral anomaly check of earlier versions is unchanged and
+    has no such minimum: after a quiet baseline it can still suspend a session for a single call, whatever `TOOL_ABUSE_MIN_RATE` says.
+  - `POST /api/security/coordination/css` takes optional `session_a` and `session_b`, `.../tue` an optional `session_id`. A session that was
+    not issued to the named agent is a 400. Under `fully_autonomous`, a css score below `CSS_ISOLATION_THRESHOLD` suspends the sessions sent.
+    Without a session in the request, nothing is suspended, as before.
+  - Browser sign-in keeps its sessions in memory. Run one worker process; the image already does.
+  - A session's state change now names why the guardian acted, for example `guardian:suspend: critical TOOL_ABUSE` instead of
+    `guardian:suspend`. Adapt a rule that compares the whole `reason`.
+  - Retention is off by default (`FORENSIC_DELETE_AFTER_DAYS=0`). A value that is not a whole number from 0 to 36500 stops the service at
+    start. Before you switch to another audit receiver, read "Retention" in its `docs/ADMINISTRATOR.md`. An old `FORENSIC_RETENTION_DAYS`
+    line has no effect; remove it.
+  - The library function `identity_lifecycle.verify_token`, which no route called, is gone.
+  - The database gets one new table, `forensic_acknowledged`, at the first start; the existing tables do not change. It gains one small row for
+    each event the audit receiver accepts in full, also while retention is off.
+  - From 2.1.0 or older: a session `scope` nested more than 500 levels deep is refused.
+  - To go back to 2.2.0, start `compose.yaml` from the 2.3.0 tag; the one in the 2.2.0 tag starts 2.1.0. 2.2.0 reads the same database and
+    ignores the new table and settings. Events it delivers are never deleted by a later 2.3.0. Events that retention deleted do not come
+    back, and a suspended session stays suspended.
+- **process-knowledge-mcp `v1.0.10`** @ `1dd2fdf`. No tool behaviour and no dependency changed; an existing Compose install can
+  stay as it is. The `compose.yaml` in the 1.0.10 tag starts 1.0.9, the one in the 1.0.9 tag starts 1.0.8. The compose file attached to the
+  release starts 1.0.10.
+
 ## 2027-01-01: metrics-engine 1.6.0, a2a-gateway 1.5.1 and markdown-for-agents 1.3.1
 
 - **metrics-engine `v1.6.0`** @ `7d2da16`. Cost forecasts show how accurate they were. Read its "Upgrade" section first.

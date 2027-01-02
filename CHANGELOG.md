@@ -17,8 +17,8 @@
   - **Until both are new, conductor-dev is disabled and its hooks check nothing.** Go on only when `claude plugin list` shows both as enabled
     and no mismatch. Then run `/reload-plugins` in any open session.
   - In version 2 one design review takes the place of two critic checkpoints and the request-versus-plan check; the separate check of the
-    security plan stays. It has at most two rounds and no repair round. **An unattended run ends if a CRITICAL or HIGH finding, or an
-    alignment finding above LOW, is still open after the second round.**
+    security plan stays. It has at most two rounds and no repair round. **The run ends if a CRITICAL or HIGH finding, or an alignment
+    finding above LOW, is still open after the second round.**
   - In version 2 a STANDARD run has no separately accepted plan any more: one builder records its plan and then builds. The record is not an
     approval. MINOR and MAJOR keep the accepted plan; at MINOR no hook checks it.
   - In version 2 the release gate also checks the README's sections, the operation of the service and the logging rules. **A check that fails
@@ -30,8 +30,8 @@
     review failed is stopped, even if an earlier entry has a later clock time.
   - The audit database, its side files and the JSONL fallback file lose all access for group and others at the next write. A reader
     that runs as another user, or through a group, must then run as the owner of the database. If the database is open to others and is
-    reached through a symbolic link, its mode stays and new events go to the fallback file instead; close the database itself, or readers
-    of it miss them.
+    reached through a symbolic link, its mode stays and new events go to the fallback file instead. Remove the access of group and others
+    from the database file itself, or its readers miss those events.
   - Way back: first finish the runs of process version 2; 1.13.1 does not know that field and can stop them at the end of Phase 1, 2 or 3.
     Then install conductor-dev 1.13.1 and conductor-kernel 0.7.2 together. The commands are in conductor-dev's `docs/INSTALL.md`, "Way back
     to 1.13.1"; `claude plugin update` does not go back.

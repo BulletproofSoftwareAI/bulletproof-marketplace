@@ -7,15 +7,18 @@
     `UVICORN_FORWARDED_ALLOW_IPS` or `UVICORN_PROXY_HEADERS` (`UVICORN_PROXY_HEADERS=false` may stay). Remove the variable before the
     update; the message names it.
   - The dashboard's pages run only its own scripts, now without team mode too. What a proxy adds to them stops working: scripts, and styles,
-    images and fonts from another address. Requests from the pages to another address are blocked as well.
+    images and fonts from another address. Requests from the pages to another address are blocked as well. Turn such additions off in the
+    proxy.
   - A dashboard without `DASHBOARD_USER` still signs in as `admin`, but that is deprecated: a later major version will require the setting.
+    Choose a name and set it now. A compose file from 4.0.0 or older always sets `admin` and so hides the warning.
   - Import the workflow files again after the update; the stores are not changed. From a version before 4.0.0, the entry for 4.0.0 below
     holds too.
   - The repository's `docker-compose.yml` on the tag still starts the 4.0.0 images. Use the release file
     `bulletproof-memory-docker-compose.yml` or the images pinned here.
 - **governance `governance--v0.8.1`** @ `7161ea5`. Newer libraries; the documents state hardened mode as macOS only. A hardened install that
-  built its hook environment from Python 3.12 keeps the older libraries until `scripts/build-governance-venv.sh` is run again from this
-  release, with its host constants set (`docs/HARDENED-MODE.md`).
+  built its hook environment from Python 3.12 keeps the older libraries until this is run again from this release, with its host constants
+  set: `sudo bash scripts/build-governance-venv.sh --base /abs/path/to/python3.12`. Without `--base` the script replaces that environment
+  with one from `/usr/bin/python3`, which on macOS is 3.9 and gets the older libraries.
 
 ## 2027-01-01: new releases of eight tools and the Conductor kernel
 

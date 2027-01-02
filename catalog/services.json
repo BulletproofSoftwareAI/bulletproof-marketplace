@@ -7,13 +7,13 @@
       "title": "AgentXDR",
       "description": "Detection and response for agents: signed telemetry, tiered detection (rules, session, local LLM judge), alerts.",
       "repo": "BulletproofSoftwareAI/bulletproof-agentxdr",
-      "ref": "v0.5.2",
-      "commit": "b620f45be5159115bbd7014c58dede43dc4d3996",
-      "version": "0.5.2",
+      "ref": "v0.5.3",
+      "commit": "b85d4325f87299e7b94fd029932637a96e4ddcfd",
+      "version": "0.5.3",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentxdr:0.5.2",
-          "digest": "sha256:e17d3e1dff6ad7093090d3dc6dd908dcb7a5699c373774df6ee34734e5936892"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agentxdr:0.5.3",
+          "digest": "sha256:d39f0d8e86f4404a997ba002b75a3b92b2ede7d8705e8a76ddd7d2bf3abff2c4"
         }
       ],
       "signer": {
@@ -22,8 +22,8 @@
         "github_workflow_repository": "BulletproofSoftwareAI/bulletproof-agentxdr"
       },
       "install": {
-        "script": "https://github.com/BulletproofSoftwareAI/bulletproof-agentxdr/releases/download/v0.5.2/install.sh",
-        "sha256": "a1d38f77f0780e95d61b6665d2e0bceb17ebaff74e4ba07f534d3f64b39bc11b",
+        "script": "https://github.com/BulletproofSoftwareAI/bulletproof-agentxdr/releases/download/v0.5.3/install.sh",
+        "sha256": "a342bc3acbe1f706068e9848294b7d4a7fe9d1245f37f10663f8e0c875b47c85",
         "command": "sh install.sh"
       },
       "ports": [
@@ -182,13 +182,13 @@
       "title": "Event router",
       "description": "Event bus with a dead-letter queue.",
       "repo": "BulletproofSoftwareAI/bulletproof-event-router",
-      "ref": "v1.3.0",
-      "commit": "48202d34f4fb5323149da93492d020b1b6f91ee1",
-      "version": "1.3.0",
+      "ref": "v1.4.0",
+      "commit": "45f5a1a2573d8092d47108349353301e4482f473",
+      "version": "1.4.0",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-event-router:1.3.0",
-          "digest": "sha256:22d4f5c87b22da2a09758e76f7ad06f2d69479ff030c570d5fef98668919b46c"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-event-router:1.4.0",
+          "digest": "sha256:ec31292de672b15c8830b07032f0f8862ccf8073bb2eb16ae9635e8dcbcd9cde"
         }
       ],
       "signer": {
@@ -222,13 +222,13 @@
       "title": "Metrics engine",
       "description": "Outcome metrics and predictive scaling from events.",
       "repo": "BulletproofSoftwareAI/bulletproof-metrics-engine",
-      "ref": "v1.4.0",
-      "commit": "d3d963a4530e9969444766dd97cbaf2c9a31315b",
-      "version": "1.4.0",
+      "ref": "v1.5.0",
+      "commit": "0e66cd8beaef990659d127632854a32b6cade409",
+      "version": "1.5.0",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-metrics-engine:1.4.0",
-          "digest": "sha256:9aed09cbe4b3af192edf11277d084d64eefbef45121d930f9dbc273ba1afa13f"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-metrics-engine:1.5.0",
+          "digest": "sha256:56a9d91ec6d1c347324a7dac1e20203d5671d64afa5ddb06185637494f0fcade"
         }
       ],
       "signer": {
@@ -272,13 +272,13 @@
       "title": "A2A gateway",
       "description": "Authenticated, audited agent-to-agent calls.",
       "repo": "BulletproofSoftwareAI/bulletproof-a2a-gateway",
-      "ref": "v1.4.1",
-      "commit": "58fa32d2333ae75027e5acd10fe280e4863b378b",
-      "version": "1.4.1",
+      "ref": "v1.5.0",
+      "commit": "03862bda660503a46b879547cfc9756bbf749d70",
+      "version": "1.5.0",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-a2a-gateway:1.4.1",
-          "digest": "sha256:2bac793cbc9a1c13ccddbf83465bd943567f56ecd22597a921251590a068f766"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-a2a-gateway:1.5.0",
+          "digest": "sha256:7b3e9fd34f0e4737f227792400c3adf0f3088d4d5c99fcf7d6c7477ed18747d0"
         }
       ],
       "signer": {
@@ -330,13 +330,13 @@
       "title": "Markdown for agents",
       "description": "Turns web pages and documents into clean Markdown.",
       "repo": "BulletproofSoftwareAI/bulletproof-markdown-for-agents",
-      "ref": "v1.2.1",
-      "commit": "384e4abdaed714610d282f28a46157e91a2b6112",
-      "version": "1.2.1",
+      "ref": "v1.3.0",
+      "commit": "12dc32a95175c7f4a533dbfd1885ee1c9fbd0b35",
+      "version": "1.3.0",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-markdown-for-agents:1.2.1",
-          "digest": "sha256:eb7e83bf16a784daa7d59bffec19b47caaa7774bdc3330cf649d537bfb8ee363"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-markdown-for-agents:1.3.0",
+          "digest": "sha256:30db88bee78d360dfd0020e6ac1c495b26aaee3b39c534110478db0a610819c0"
         }
       ],
       "signer": {
@@ -369,13 +369,13 @@
       "title": "Runtime security",
       "description": "Agent identity, behaviour monitoring, SOC 2 evidence.",
       "repo": "BulletproofSoftwareAI/bulletproof-runtime-security",
-      "ref": "v2.1.0",
-      "commit": "ae6be88fe10db6e5daa15f6042e73d3ffe97054e",
-      "version": "2.1.0",
+      "ref": "v2.2.0",
+      "commit": "94441c67b9757780f89cd3492bf366eb3d2e1df5",
+      "version": "2.2.0",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-runtime-security:2.1.0",
-          "digest": "sha256:48dfdbc5d9afc951904de528ba1c65fe3878f9617dcf58f7a4d24d8b6c9f5fd5"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-runtime-security:2.2.0",
+          "digest": "sha256:e7759ad45483f4ef9877e17aa9734cb1904eab15e361cb724f5c09e50e1b2994"
         }
       ],
       "signer": {
@@ -508,13 +508,13 @@
       "title": "Compliance server",
       "description": "bpcd, the compliance evidence server that the bulletproof-compliance plugin records to.",
       "repo": "BulletproofSoftwareAI/bulletproof-compliance",
-      "ref": "v0.5.0",
-      "commit": "5fa8eb40457c1b3e1b073f264a183ac70983f89b",
-      "version": "0.5.0",
+      "ref": "v0.5.1",
+      "commit": "d85f5bdd3dfe664f8191f455d4ea5089a785dfdd",
+      "version": "0.5.1",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-compliance:0.5.0",
-          "digest": "sha256:1bb74ba7fe6fa5bbc464ce32031d48dd3c25ffc34813937677702ffaea37a09a"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-compliance:0.5.1",
+          "digest": "sha256:78ab230489103ef05b4322742bc3a2ca276a8b1c8528912c8e6a31d1633810c4"
         }
       ],
       "signer": {

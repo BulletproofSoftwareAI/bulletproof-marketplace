@@ -1,5 +1,29 @@
 # Changelog
 
+## 2027-01-01: new releases of eight tools and the Conductor kernel
+
+Read the entry for the new version in each tool's changelog first. What needs your attention:
+
+- **conductor-kernel `0.7.2`** @ `969deb2` and **conductor-dev `1.13.1`** @ `89aff73`. Update both together, the kernel first. The texts no longer
+  suggest that a person's approval is checked where it is not. A spec-alignment review with a MEDIUM or higher finding is DRIFT; a run that
+  is in Phase 2 during the update may be asked for that review once.
+- **event-router `v1.4.0`** @ `45f5a1a`. It no longer starts without a `taxonomy.yaml` that lists categories. Check the file in
+  `EVENTS_DIR` before the update.
+- **a2a-gateway `v1.5.0`** @ `03862bd`. The rate limit also counts per API key, by default 300 requests a minute. Set
+  `RATE_LIMIT_KEY_RPM` higher if one key sends more.
+- **markdown-for-agents `v1.3.0`** @ `12dc32a`. A misspelled or blank injection setting keeps the protection on. Compose now
+  takes the settings in `.env.example` from the shell or `.env`, so a value that was ignored there until now takes effect.
+- **runtime-security `v2.2.0`** @ `94441c6`. A session `scope` nested more than 500 levels deep is refused. A failed write to the
+  audit mirror is repeated for every event.
+- **metrics-engine `v1.5.0`** @ `0e66cd8`. New: `GET /api/rollups` reads the daily totals. The `PRICING_*` settings, which had no
+  effect, are gone.
+- **compliance-server and the plugin bulletproof-compliance `v0.5.1`** @ `d85f5bd`. Clear messages for lost or damaged ledger
+  files; no new signing key is created beside an existing ledger.
+- **agentxdr `v0.5.3`** @ `b85d432`. Memory rollback is no longer planned, and the texts say what the node does instead. A tokens file
+  that cannot be looked at is refused in one line.
+
+The compose files in these releases can still name the earlier image; the images pinned here are the new ones.
+
 ## 2027-01-01: memory 4.0.0
 
 - **memory `v4.0.0`** @ `839f5a4`. Breaking: without an access policy file and without `BPM_ACCESS_DEFAULT`, the assistant's session may

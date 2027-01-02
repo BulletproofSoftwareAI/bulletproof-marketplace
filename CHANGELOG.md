@@ -10,7 +10,8 @@
     images and fonts from another address. Requests from the pages to another address are blocked as well. Turn such additions off in the
     proxy.
   - A dashboard without `DASHBOARD_USER` still signs in as `admin`, but that is deprecated: a later major version will require the setting.
-    Choose a name and set it now. A compose file from 4.0.0 or older always sets `admin` and so hides the warning.
+    Choose a name and set it now. A compose file from 4.0.0 or older fills in `admin`
+    when no name is set, and so hides the warning.
   - Import the workflow files again after the update; the stores are not changed. From a version before 4.0.0, the entry for 4.0.0 below
     holds too.
   - The repository's `docker-compose.yml` on the tag still starts the 4.0.0 images. Use the release file

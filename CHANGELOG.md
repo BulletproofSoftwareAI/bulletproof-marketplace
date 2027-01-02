@@ -9,6 +9,7 @@
   - The database gets one new column at the first start. Nothing is deleted, and 1.5.0 ignores the column.
   - The repository's `compose.yaml` on the tag still starts 1.5.0. Use the release file `bulletproof-metrics-engine-docker-compose.yml`
     or the image pinned here. To go back to 1.5.0, take `compose.yaml` from the 1.6.0 tag; the one in the 1.5.0 tag starts 1.4.0.
+    1.5.0 counts a period without cost as 0% error, so its average error can then look too low.
 - **a2a-gateway `v1.5.1`** @ `0281a93`. The same program as 1.5.0; what changes is which image the compose files start.
   - The `compose.yaml` in the 1.5.0 tag starts 1.4.1, which has no limit per API key and ignores `RATE_LIMIT_KEY_RPM` without a message.
     If you started from that file, switch to the release file `bulletproof-a2a-gateway-docker-compose.yml` (starts 1.5.1) or the image pinned
@@ -16,7 +17,7 @@
   - To go back to 1.5.0, take `compose.yaml` from the 1.5.1 tag, not from the 1.5.0 tag.
 - **markdown-for-agents `v1.3.1`** @ `6584493`. The same program code as 1.3.0; its `docker-compose.yml` now starts the 1.3.0 image. The file
   in the 1.3.0 tag starts 1.2.1, where a misspelled `INJECTION_DETECTION` or `INJECTION_ENVELOPE` switches the protection off without a
-  message. If you run that file, take the one from 1.3.1 and run `docker compose up -d`. `GET /health` then answers 1.3.0.
+  warning. If you run that file, take the one from 1.3.1 and run `docker compose up -d`. `GET /health` then answers 1.3.0.
 
 ## 2027-01-01: memory 4.1.0 and governance 0.8.1
 
@@ -53,7 +54,7 @@ Read the entry for the new version in each tool's changelog first. What needs yo
   if you have not changed that). Set `RATE_LIMIT_KEY_RPM` higher if one key sends more.
 - **markdown-for-agents `v1.3.0`** @ `12dc32a`. In the 1.3.0 image a misspelled or blank `INJECTION_DETECTION` or `INJECTION_ENVELOPE` keeps the
   protection on. **With the release's `docker-compose.yml`, check the spelling first:** it now takes these settings from the shell or `.env`
-  but still starts the 1.2.1 image, where a misspelled value switches the protection off without a message. Leave the setting out to keep
+  but still starts the 1.2.1 image, where a misspelled value switches the protection off without a warning. Leave the setting out to keep
   the protection on, or use the image pinned here. Other settings in `.env.example` that were ignored there until now take effect too.
 - **runtime-security `v2.2.0`** @ `94441c6`. A session `scope` nested more than 500 levels deep is refused. A failed write to the audit mirror is
   repeated for every stored event, so an event deleted only from the mirror comes back; delete it from `forensic_events` as well.

@@ -408,21 +408,21 @@
       "title": "Agent economics",
       "description": "Cost metering, budgets and model routing.",
       "repo": "BulletproofSoftwareAI/bulletproof-agent-economics",
-      "ref": "v1.2.1",
-      "commit": "4681dc13018ce37197f4da06f9dcf406a451ee00",
-      "version": "1.2.1",
+      "ref": "v2.0.0",
+      "commit": "afef34e8c84a95a3beccb8867b1902286afb9034",
+      "version": "2.0.0",
       "images": [
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agent-economics-api:1.2.1",
-          "digest": "sha256:ae2e6e4baca74d1f5d28bdf2bca4b45485f43624466504046d154120c88e1237"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agent-economics-api:2.0.0",
+          "digest": "sha256:e3a742694e5f972d11bc416890923b1534766eb5944acc2f96553f727e33963b"
         },
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agent-economics-dashboard:1.2.1",
-          "digest": "sha256:bfadd9ecee634be0b8e065f316c82324e3f8a5c3800dc0b4288bdd0e37317c7e"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agent-economics-dashboard:2.0.0",
+          "digest": "sha256:5557219e3b43ab587dd1dc7ba3e09dcab4f53346c25d1b7429ea942ec10502ab"
         },
         {
-          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agent-economics-migrations:1.2.1",
-          "digest": "sha256:f4bac097c4e96846d0ff7cb395353bf418a522218c8828ad924ff1b514eb06ba"
+          "ref": "ghcr.io/bulletproofsoftwareai/bulletproof-agent-economics-migrations:2.0.0",
+          "digest": "sha256:1ea9dd2e4ab9a6ac2861c13439277d5f3ef6d880d2ad3873d5a910e1d7a99a87"
         }
       ],
       "signer": {
